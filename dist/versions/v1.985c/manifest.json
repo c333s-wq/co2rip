@@ -1,0 +1,9 @@
+{
+  "name": "Combat Online 2 editable",
+  "short_name": "Combat Online 2",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [{"src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml"}]
+}

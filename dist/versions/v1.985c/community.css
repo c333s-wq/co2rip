@@ -1,0 +1,154 @@
+@font-face {
+    font-family: Freeman;
+    src: url("freeman/Freeman-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+#community-dialog {
+    --gold: #ffda08;
+    --steel: #30373b;
+    --chalk: #f4f6f7;
+    --ink: #141719;
+    --light: #cad3d9;
+    --title: Freeman, "Arial Narrow", sans-serif;
+    color: var(--chalk);
+    background: linear-gradient(#3d4448, #23272a);
+    padding: 0;
+    border: 0;
+    border-block: 2px solid #50575a;
+    width: min(568px, 92vw);
+    max-width: 92vw;
+    max-height: 90vh;
+    max-height: 90dvh;
+    overflow: auto;
+    font: 15px/1.45 Arial, sans-serif;
+    box-shadow: 0 15px 48px #0009;
+    -webkit-user-select: text;
+    user-select: text;
+    color-scheme: dark;
+}
+#community-dialog * { box-sizing: border-box }
+#community-dialog::backdrop { background: rgb(0 0 0 / 75%) }
+#community-dialog :is(h2,h3,p,form,fieldset,legend) { margin: 0 }
+#community-dialog header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ink);
+    padding-left: 24px;
+}
+#community-dialog h2 {
+    font: 400 24px/1.25 var(--title);
+    text-transform: uppercase;
+}
+#community-dialog button {
+    border: 0;
+    cursor: pointer;
+    color: white;
+    padding: 0;
+    touch-action: manipulation;
+}
+#community-dialog .co-close {
+    font: bold 34px/1 Arial, sans-serif;
+    width: 52px;
+    height: 52px;
+    background: transparent;
+}
+#community-dialog .co-close:hover { color: var(--gold) }
+#community-dialog section { padding: clamp(14px, 3.4vw, 24px) }
+#community-dialog :is(h3,legend,label[for]) {
+    display: block;
+    font: 400 19px/1.4 var(--title);
+    margin-bottom: 6px;
+    color: var(--gold);
+}
+#community-dialog h3 { margin-top: 16px }
+#community-dialog input[type=text] {
+    width: 100%;
+    font: 400 19px/1.4 var(--title);
+    color: white;
+    background: #171d20;
+    border: 0;
+    border-bottom: 2px solid #7d8b91;
+    padding: 9px 12px;
+}
+#community-dialog input::placeholder { color: #a7b1b8 }
+#community-dialog .co-hint {
+    margin: 8px 0 16px;
+    color: var(--light);
+    font-size: 14px;
+}
+#community-dialog fieldset { border: 0; padding: 0; min-width: 0 }
+#community-dialog legend { padding: 0 }
+#community-dialog .co-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px }
+#community-dialog .co-strip label { cursor: pointer; position: relative; display: block; min-width: 0 }
+#community-dialog .co-strip input { position: absolute; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer }
+#community-dialog .co-strip :is(img,span) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 268/336;
+    object-fit: cover;
+    background: #22262b;
+    border-bottom: 3px solid #737d82;
+}
+#community-dialog .co-strip .co-random {
+    display: grid;
+    place-items: center;
+    font: 400 clamp(24px, 6vw, 44px) var(--title);
+}
+#community-dialog .co-strip label:hover :is(img,span) { border-color: white }
+#community-dialog .co-strip input:checked + * {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+    border-color: var(--gold);
+    color: var(--gold);
+}
+#community-dialog :is(button,input):focus-visible,
+#community-dialog .co-strip input:focus-visible + * { outline: 2px solid white; outline-offset: 2px }
+#community-dialog .co-warning:not(:empty) { margin-top: 12px; color: #ffb79f }
+#community-dialog footer {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 22px;
+}
+#community-dialog small { color: var(--light); font-size: 14px }
+#community-dialog .co-action {
+    font: 400 18px/1.2 var(--title);
+    text-transform: uppercase;
+    padding: 10px 24px;
+    min-width: min(150px, 40vw);
+    background: linear-gradient(#d76409, #af4005 62%, #983604);
+    border-block: 1px solid #ff9925;
+    text-shadow: 0 1px 2px #6b2b02;
+}
+#community-dialog .co-action:hover { filter: brightness(1.13) }
+#community-dialog li { padding-left: 5px; margin-bottom: 12px }
+#community-dialog li::marker { color: var(--gold); font-weight: 700 }
+#community-dialog :is(ul,ol) { margin: 0 0 20px; padding-left: 22px }
+#community-dialog .co-live { overflow: auto }
+#community-dialog .co-live :is(strong,span) { font: 400 22px var(--title) }
+#community-dialog .co-live strong { color: var(--gold) }
+#community-dialog table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums }
+#community-dialog th { color: var(--gold); font: 400 16px var(--title) }
+#community-dialog :is(td,th) { white-space: nowrap; padding: 6px 8px }
+#community-dialog :is(td,th):nth-last-child(-n+2) { text-align: right }
+#community-dialog tr:nth-child(even) { background: #171c20a6 }
+@media (max-width: 480px) {
+    #community-dialog .co-strip { grid-template-columns: repeat(4,1fr); gap: 7px }
+    #community-dialog header { padding-left: 14px }
+    #community-dialog h2 { font-size: 20px }
+    #community-dialog footer { margin-top: 16px }
+}
+@media (max-height: 490px) {
+    #community-dialog section { padding-block: 12px }
+    #community-dialog .co-close { height: 42px }
+    #community-dialog .co-hint { margin: 6px 0 10px }
+    #community-dialog footer { margin-top: 12px }
+}

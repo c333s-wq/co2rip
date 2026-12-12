@@ -1,0 +1,1692 @@
+[
+  {
+    "id": "36",
+    "type": "SCRIPTS",
+    "mode": "WeaponSoundsPack",
+    "name": "Silenced Weapons Sounds",
+    "preview": "SilencedWeaponSounds",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "SilencedWeaponsSounds",
+    "reward": false
+  },
+  {
+    "id": "39",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Astro Neigh",
+    "preview": "AstroNeigh",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      5,
+      6
+    ],
+    "file": "r_AstroNeigh.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": -7.4,
+    "pos_z": 0.8,
+    "rot_x": -4,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 132,
+    "scale_y": 132,
+    "scale_z": 132
+  },
+  {
+    "id": "40",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Astro Neko",
+    "preview": "AstroNeko",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      6
+    ],
+    "file": "r_AstroNeko.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": -6.2,
+    "pos_z": 3.4,
+    "rot_x": -4,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 120,
+    "scale_y": 120,
+    "scale_z": 120
+  },
+  {
+    "id": "41",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Cherry Pom Beanie",
+    "preview": "CherryPomBeanie",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "file": "r_CherryPomBeanie.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": 6.2,
+    "pos_z": 3.6,
+    "rot_x": -24,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 108,
+    "scale_y": 103,
+    "scale_z": 121
+  },
+  {
+    "id": "42",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Chicky Head",
+    "preview": "ChickyHead",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      6
+    ],
+    "file": "r_ChickyHead.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": -8.8,
+    "pos_z": 3.8,
+    "rot_x": 10,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 249,
+    "scale_y": 249,
+    "scale_z": 249
+  },
+  {
+    "id": "43",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Fishhead Helmet",
+    "preview": "FishheadHelmet",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      6
+    ],
+    "file": "r_FishheadHelmet.glb?v5",
+    "reward": true,
+    "pos_x": -0.4,
+    "pos_y": -8.6,
+    "pos_z": 5.6,
+    "rot_x": -4,
+    "rot_y": 0,
+    "rot_z": -2,
+    "scale_x": 130,
+    "scale_y": 130,
+    "scale_z": 130
+  },
+  {
+    "id": "44",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Fuzzy Astro Helm",
+    "preview": "FuzzyAstroHelm",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      6
+    ],
+    "file": "r_FuzzyAstroHelm.glb?v5",
+    "reward": true,
+    "pos_x": -0.4,
+    "pos_y": -8.6,
+    "pos_z": 5.6,
+    "rot_x": -4,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 125,
+    "scale_y": 125,
+    "scale_z": 125
+  },
+  {
+    "id": "45",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Hungry Frog Helmet",
+    "preview": "HungryFrogHelmet",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      5,
+      6
+    ],
+    "file": "r_HungryFrogHelmet.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": -16,
+    "pos_z": 19.4,
+    "rot_x": 10,
+    "rot_y": -6,
+    "rot_z": 0,
+    "scale_x": 362,
+    "scale_y": 362,
+    "scale_z": 362
+  },
+  {
+    "id": "46",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Jester Stack",
+    "preview": "JesterStack",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "file": "r_JesterStack.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": 9.2,
+    "pos_z": 2.2,
+    "rot_x": -20,
+    "rot_y": -10,
+    "rot_z": 0,
+    "scale_x": 90,
+    "scale_y": 90,
+    "scale_z": 90
+  },
+  {
+    "id": "47",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Neo Visor",
+    "preview": "NeoVisor",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      6
+    ],
+    "file": "r_NeoVisor.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": -3,
+    "pos_z": 4.4,
+    "rot_x": 16,
+    "rot_y": -4,
+    "rot_z": 0,
+    "scale_x": 108,
+    "scale_y": 108,
+    "scale_z": 108
+  },
+  {
+    "id": "48",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Orbit Orange",
+    "preview": "OrbitOrange",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      6
+    ],
+    "file": "r_OrbitOrange.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": -5.4,
+    "pos_z": 5.2,
+    "rot_x": 2,
+    "rot_y": -4,
+    "rot_z": 0,
+    "scale_x": 145,
+    "scale_y": 145,
+    "scale_z": 145
+  },
+  {
+    "id": "49",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Parrot Plush Hat",
+    "preview": "ParrotPlushHat",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      6
+    ],
+    "file": "r_ParrotPlushHat.glb?v5",
+    "reward": true,
+    "pos_x": 1,
+    "pos_y": -11.4,
+    "pos_z": -4.6,
+    "rot_x": 26,
+    "rot_y": -10,
+    "rot_z": 0,
+    "scale_x": 255,
+    "scale_y": 255,
+    "scale_z": 255
+  },
+  {
+    "id": "50",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Speed Streak Helmet",
+    "preview": "SpeedStreakHelmet",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      6
+    ],
+    "file": "r_SpeedStreakHelmet.glb?v5",
+    "reward": true,
+    "pos_x": 0,
+    "pos_y": -3.6,
+    "pos_z": 4.2,
+    "rot_x": -4,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 122,
+    "scale_y": 122,
+    "scale_z": 122
+  },
+  {
+    "id": "51",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Toucan Cuddle",
+    "preview": "ToucanCuddle",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      3,
+      6
+    ],
+    "file": "r_ToucanCuddle.glb?v5",
+    "reward": true,
+    "pos_x": -0.8,
+    "pos_y": -25.6,
+    "pos_z": 9.8,
+    "rot_x": 10,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 209,
+    "scale_y": 209,
+    "scale_z": 209
+  },
+  {
+    "id": "52",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "Touchdown Cap",
+    "preview": "TouchdownCap",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      6
+    ],
+    "file": "r_TouchdownCap.glb?v5",
+    "reward": true,
+    "pos_x": -0.2,
+    "pos_y": -4.6,
+    "pos_z": 6.6,
+    "rot_x": -4,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 122,
+    "scale_y": 122,
+    "scale_z": 122
+  },
+  {
+    "id": "53",
+    "type": "COSMETICS",
+    "bone": "Spine2",
+    "name": "Capybara",
+    "preview": "capy_thumb",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "capy2.glb",
+    "reward": false,
+    "pos_x": 24,
+    "pos_y": -5,
+    "pos_z": -15,
+    "rot_x": -50,
+    "rot_y": 85,
+    "rot_z": -22,
+    "scale_x": 25,
+    "scale_y": 25,
+    "scale_z": 25
+  },
+  {
+    "id": "56",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "BaronG Mask",
+    "preview": "",
+    "active": true,
+    "allowedUsers": [
+      "BaronG"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "file": "baronmask4.glb",
+    "reward": false,
+    "pos_x": 0,
+    "pos_y": -4.6,
+    "pos_z": 14,
+    "rot_x": -8,
+    "rot_y": 0,
+    "rot_z": 0,
+    "scale_x": 82.8,
+    "scale_y": 87.8,
+    "scale_z": 87.8
+  },
+  {
+    "id": "58",
+    "type": "TEXTURES",
+    "mode": "CHARACTER",
+    "name": "BaronG Skin",
+    "preview": "",
+    "active": true,
+    "allowedUsers": [
+      "BaronG"
+    ],
+    "xpRequired": 0,
+    "file": "Character04_barongskin3.jpg",
+    "characterid": 4
+  },
+  {
+    "id": "59",
+    "type": "COSMETICS",
+    "bone": "Spine2",
+    "name": "NadGames",
+    "preview": "nadgames_thumb",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      5,
+      6
+    ],
+    "file": "nadgames.glb?v3",
+    "reward": false,
+    "pos_x": -1,
+    "pos_y": -13.6,
+    "pos_z": -12.8,
+    "rot_x": -178,
+    "rot_y": -4,
+    "rot_z": -176,
+    "scale_x": 27,
+    "scale_y": 27,
+    "scale_z": 27
+  },
+  {
+    "id": "72",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Galaxy Knife",
+    "preview": "GalaxyKnife",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "GalaxyKnife.jpg?v7",
+    "weaponid": 0,
+    "reward": true,
+    "reflectivity": 1.5
+  },
+  {
+    "id": "73",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Solar Edge",
+    "preview": "SolarEdge",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "SolarEdge.jpg?v3",
+    "weaponid": 0,
+    "reward": true,
+    "reflectivity": 1.5
+  },
+  {
+    "id": "74",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Nightshade",
+    "preview": "Nightshade",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Nightshade.jpg?v10",
+    "weaponid": 2,
+    "reward": true,
+    "reflectivity": 0.5
+  },
+  {
+    "id": "75",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Toxic Burst",
+    "preview": "ToxicBurst",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "ToxicBurst.jpg?v8",
+    "weaponid": 2,
+    "reward": true,
+    "reflectivity": 0.2
+  },
+  {
+    "id": "76",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Inferno Bite",
+    "preview": "InfernoBite",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "InfernoBite.jpg?v1",
+    "weaponid": 3,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "77",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Nova Mist",
+    "preview": "NovaMist",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "NovaMist.jpg?v1",
+    "weaponid": 3,
+    "reward": true,
+    "reflectivity": 0.5
+  },
+  {
+    "id": "78",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Red Ember",
+    "preview": "RedEmber",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "RedEmber.jpg?v1",
+    "weaponid": 2,
+    "reward": true,
+    "reflectivity": 0.2
+  },
+  {
+    "id": "79",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Redstrike",
+    "preview": "Redstrike",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Redstrike.jpg?v3",
+    "weaponid": 6,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "80",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Purple Mist",
+    "preview": "PurpleMist",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "PurpleMist.jpg?v6",
+    "weaponid": 6,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "81",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Acid Bloom",
+    "preview": "AcidBloom",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "AcidBloom.jpg?v9",
+    "weaponid": 8,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "83",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Fusion Core",
+    "preview": "FusionCore",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "FusionCore.jpg?v1",
+    "weaponid": 9,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "84",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Nebula Steel",
+    "preview": "NebulaSteel",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "NebulaSteel.jpg?v3",
+    "weaponid": 9,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "85",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Stellar Fade",
+    "preview": "StellarFade",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "StellarFade.jpg?v15",
+    "weaponid": 11,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "86",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Rustline",
+    "preview": "Rustline",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Rustline.jpg?v8",
+    "weaponid": 11,
+    "reward": true,
+    "reflectivity": 0.2
+  },
+  {
+    "id": "87",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Iron Blaze",
+    "preview": "IronBlaze",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "IronBlaze.jpg?v1",
+    "weaponid": 13,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "88",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Starfall",
+    "preview": "Starfall",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Starfall.jpg?v17",
+    "weaponid": 16,
+    "reward": true,
+    "reflectivity": 0.4
+  },
+  {
+    "id": "89",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Overheat",
+    "preview": "Overheat",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Overheat.jpg?v7",
+    "weaponid": 16,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "90",
+    "type": "TEXTURES",
+    "mode": "WEAPON",
+    "name": "Velvet Pulse",
+    "preview": "VelvetPulse",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "VelvetPulse.jpg?v1",
+    "weaponid": 18,
+    "reward": true,
+    "reflectivity": 0.3
+  },
+  {
+    "id": "91",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Chaos Jack",
+    "preview": "ChaosJack",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "20250728_1321.glb",
+    "material": "20250728_1321.jpg?v3",
+    "scale": 0.8,
+    "hitboxMargin": 1,
+    "reward": true
+  },
+  {
+    "id": "92",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "La Calaca",
+    "preview": "LaCalaca",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "20250728_0225.glb",
+    "material": "20250728_0225.jpg",
+    "scale": 0.8,
+    "hitboxMargin": 1,
+    "reward": true
+  },
+  {
+    "id": "93",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Tao Tao",
+    "preview": "TaoTao",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "20250728_0350_v2.glb?v2",
+    "material": "20250728_0350.jpg",
+    "scale": 0.8,
+    "hitboxMargin": 1,
+    "reward": true
+  },
+  {
+    "id": "94",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Quacky",
+    "preview": "Quacky",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "20250728_1721.glb?v2",
+    "material": "20250728_1721.jpg?v3",
+    "scale": 0.8,
+    "hitboxMargin": 1,
+    "reward": true
+  },
+  {
+    "id": "95",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Pompon",
+    "preview": "Pompon",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Pompon.glb?v2",
+    "material": "Pompon.jpg?v2",
+    "scale": 0.65,
+    "hitboxMargin": 1.5,
+    "reward": true
+  },
+  {
+    "id": "96",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Mini Pompon",
+    "preview": "Pompon",
+    "active": true,
+    "allowedUsers": [
+      "Dan7"
+    ],
+    "xpRequired": 0,
+    "file": "Pompon.glb?v2",
+    "material": "Pompon.jpg?v2",
+    "scale": 0.2,
+    "hitboxMargin": 0.35,
+    "reward": false
+  },
+  {
+    "id": "97",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Big Pompon",
+    "preview": "Pompon",
+    "active": true,
+    "allowedUsers": [
+      "Dan7"
+    ],
+    "xpRequired": 0,
+    "file": "Pompon.glb?v2",
+    "material": "Pompon.jpg?v2",
+    "scale": 1.7,
+    "hitboxMargin": 3.5,
+    "reward": false
+  },
+  {
+    "id": "98",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "BaronG Knight",
+    "preview": "",
+    "active": true,
+    "allowedUsers": [
+      "BaronG"
+    ],
+    "xpRequired": 0,
+    "file": "BaronGKnight2.glb?v2",
+    "material": "BaronGKnight2.jpg?v8",
+    "scale": 0.8,
+    "hitboxMargin": 1,
+    "reward": false
+  },
+  {
+    "id": "100",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Frogster",
+    "preview": "Frogster",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Frogster.glb",
+    "material": "Frogster.jpg?v3",
+    "scale": 0.8,
+    "hitboxMargin": 1,
+    "reward": true
+  },
+  {
+    "id": "101",
+    "type": "SCRIPTS",
+    "mode": "DisableCharacterModels",
+    "name": "Disable Character Models",
+    "preview": "DisableCharacterModels",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "DisableCharacterModels",
+    "reward": false
+  },
+  {
+    "id": "102",
+    "type": "SCRIPTS",
+    "mode": "DisableExplosionCameraShake",
+    "name": "Disable Explosion Screen Shake",
+    "preview": "DisableExplosionCameraShake",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "DisableExplosionCameraShake",
+    "reward": false
+  },
+  {
+    "id": "103",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Sentinel",
+    "preview": "Sentinel",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 150000,
+    "file": "Sentinel.glb?v3",
+    "material": "Sentinel.webp?v4",
+    "scale": 0.8,
+    "hitboxMargin": 1.1,
+    "reward": false
+  },
+  {
+    "id": "104",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Skeleton",
+    "preview": "",
+    "active": true,
+    "allowedUsers": [
+      "joey"
+    ],
+    "xpRequired": 0,
+    "file": "Skeleton.glb?v2",
+    "material": "Skeleton.webp?v1",
+    "scale": 0.8,
+    "hitboxMargin": 1,
+    "reward": false
+  },
+  {
+    "id": "105",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "MooseyAloha",
+    "preview": "",
+    "active": true,
+    "allowedUsers": [
+      "Dan7"
+    ],
+    "xpRequired": 0,
+    "file": "MooseyAloha.glb",
+    "material": "MooseyAloha.jpg?v2",
+    "scale": 0.8,
+    "hitboxMargin": 1.4,
+    "reward": false
+  },
+  {
+    "id": "106",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Frost Skull",
+    "preview": "FrostSkull",
+    "active": true,
+    "allowedUsers": [
+      "pokikorea"
+    ],
+    "xpRequired": 0,
+    "file": "FrostSkull.glb",
+    "material": "FrostSkull.webp?v2",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "107",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Shadow Wanderer",
+    "preview": "ShadowWanderer",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "ShadowWanderer.glb?v2",
+    "material": "ShadowWanderer.webp?v6",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": true
+  },
+  {
+    "id": "109",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Nomad Gray",
+    "preview": "NomadGray",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 50000,
+    "file": "NomadGray_v6.glb?v1",
+    "material": "NomadGray_v5.webp?v3",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "112",
+    "type": "DANCE MUSIC",
+    "name": "Fiesta de la cumbia (Jean-Paul-V)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Fiesta-de-la-cumbia-Jean-Paul-V.mp3",
+    "reward": false
+  },
+  {
+    "id": "114",
+    "type": "DANCE MUSIC",
+    "name": "Cumbia de fuego (Jean-Paul-V)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Cumbia-de-fuego-Jean-Paul-V.mp3?v2",
+    "reward": false
+  },
+  {
+    "id": "116",
+    "type": "DANCE MUSIC",
+    "name": "Mirage (Discomfuse)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Mirage-Discomfuse.mp3",
+    "reward": false
+  },
+  {
+    "id": "117",
+    "type": "DANCE MUSIC",
+    "name": "Prism (Discomfuse)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Prism-Discomfuse.mp3",
+    "reward": false
+  },
+  {
+    "id": "118",
+    "type": "DANCE MUSIC",
+    "name": "So Fresh (Cosmonkey)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "So-Fresh-Cosmonkey.mp3",
+    "reward": false
+  },
+  {
+    "id": "119",
+    "type": "DANCE MUSIC",
+    "name": "Techsonik (Kromaspere)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Techsonik-Kromaspere.mp3",
+    "reward": false
+  },
+  {
+    "id": "120",
+    "type": "DANCE MUSIC",
+    "name": "Club Mix (Aar_Music)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Club-Mix-Aar-Music.mp3",
+    "reward": false
+  },
+  {
+    "id": "122",
+    "type": "DANCE MUSIC",
+    "name": "Dont Talk (Cosmonkey)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Dont-Talk-Cosmonkey.mp3",
+    "reward": false
+  },
+  {
+    "id": "124",
+    "type": "DANCE MUSIC",
+    "name": "B short edm (Discomfuse)",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "B-short-edm-Discomfuse.mp3",
+    "reward": false
+  },
+  {
+    "id": "125",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Pumpkin Sack",
+    "preview": "PumpkinSack",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "PumpkinSack.glb?v3",
+    "material": "PumpkinSack.webp?v4",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "129",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Luna Striker",
+    "preview": "LunaStriker",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 250000,
+    "file": "LunaStriker.glb?v1",
+    "material": "LunaStriker.webp?v1",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "130",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Desert Varen",
+    "preview": "DesertVaren",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 150000,
+    "file": "DesertVaren.glb?v1",
+    "material": "DesertVaren_v2.webp?v3",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "133",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Bolt Racer",
+    "preview": "BoltRacer",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "BoltRacer.glb?v2",
+    "material": "BoltRacer.webp?v4",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": true
+  },
+  {
+    "id": "134",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Undead Sentry",
+    "preview": "UndeadSentry",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "zpRequired": 30000,
+    "file": "skull.glb?v2",
+    "material": "skull.webp?v1",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "135",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Haze",
+    "preview": "Haze",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "Haze.glb?v1",
+    "material": "Haze.webp?v1",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": true
+  },
+  {
+    "id": "137",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Gasmask X",
+    "preview": "GasmaskX",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "GasmaskX.glb?v4",
+    "material": "GasmaskX.webp?v4",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": true
+  },
+  {
+    "id": "139",
+    "type": "COSMETICS",
+    "bone": "Head",
+    "name": "The Wry Hat",
+    "preview": "TheWryHat",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      2,
+      4,
+      5,
+      6
+    ],
+    "file": "r_TheWryHat.glb?v1",
+    "reward": true,
+    "pos_x": 0.2,
+    "pos_y": 24.2,
+    "pos_z": -0.4,
+    "rot_x": -12,
+    "rot_y": -4,
+    "rot_z": 0,
+    "scale_x": 20,
+    "scale_y": 20,
+    "scale_z": 20
+  },
+  {
+    "id": "150",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Takeshi",
+    "preview": "Takeshi",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 500000,
+    "file": "Takeshi.glb?v4",
+    "material": "Takeshi.webp?v4",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "151",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Azrakan",
+    "preview": "",
+    "active": true,
+    "allowedUsers": [
+      "BaronG"
+    ],
+    "xpRequired": 0,
+    "file": "Azrakan.glb?v4",
+    "material": "Azrakan.webp?v4",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "152",
+    "type": "SCRIPTS",
+    "mode": "ShowFPS",
+    "name": "Show Frames per Second",
+    "preview": "ShowFPSV2",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "file": "ShowFPS",
+    "reward": false
+  },
+  {
+    "id": "153",
+    "type": "WEAPONS",
+    "name": "Rusty Cleaver",
+    "preview": "RustyCleaver",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "zpRequired": 10000,
+    "file": "RustyCleaver.glb",
+    "reward": false,
+    "weaponid": 0,
+    "weaponname": "Knife",
+    "scale": 30,
+    "pos": [
+      2.17,
+      8.07,
+      -13.19
+    ],
+    "rot": [
+      83,
+      -77,
+      -107
+    ],
+    "pos_muzzle": [
+      0,
+      0,
+      0
+    ],
+    "aiming_pos": [
+      0,
+      0,
+      0
+    ],
+    "scale_third": 30,
+    "pos_third": [
+      0.59,
+      9.25,
+      2.17
+    ],
+    "rot_third": [
+      -110,
+      62,
+      -96
+    ],
+    "pos_muzzle_third": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "154",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Skoll",
+    "preview": "Skoll",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 1000000,
+    "file": "Skoll.glb",
+    "material": "Skoll.webp?v2",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "155",
+    "type": "WEAPONS",
+    "name": "Fenrir's Bite",
+    "preview": "FenrirsBite",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 200000,
+    "file": "FenrirsBite.glb",
+    "reward": false,
+    "weaponid": 0,
+    "weaponname": "Knife",
+    "scale": 30,
+    "pos": [
+      2.56,
+      7.68,
+      -13.98
+    ],
+    "rot": [
+      60,
+      -94,
+      -81
+    ],
+    "pos_muzzle": [
+      0,
+      0,
+      0
+    ],
+    "aiming_pos": [
+      0,
+      0,
+      0
+    ],
+    "scale_third": 37,
+    "pos_third": [
+      -2.17,
+      13.58,
+      0.59
+    ],
+    "rot_third": [
+      -123,
+      70,
+      -104
+    ],
+    "pos_muzzle_third": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "156",
+    "type": "COSMETICS",
+    "bone": "Spine2",
+    "name": "Gnome",
+    "preview": "Gnome",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      5,
+      6
+    ],
+    "file": "Gnome.glb?v2",
+    "reward": false,
+    "pos_x": 2.166,
+    "pos_y": 1.444,
+    "pos_z": -14.44,
+    "rot_x": 22,
+    "rot_y": 180,
+    "rot_z": -10,
+    "scale_x": 35,
+    "scale_y": 35,
+    "scale_z": 35
+  },
+  {
+    "id": "157",
+    "type": "COSMETICS",
+    "bone": "Spine2",
+    "name": "Mikan",
+    "preview": "Mikan",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 0,
+    "notAllowedSkins": [
+      5,
+      6
+    ],
+    "file": "Mikan.glb?v2",
+    "reward": false,
+    "pos_x": 1.083,
+    "pos_y": 9.386,
+    "pos_z": -9.386,
+    "rot_x": -3,
+    "rot_y": 180,
+    "rot_z": -5,
+    "scale_x": 20,
+    "scale_y": 20,
+    "scale_z": 20
+  },
+  {
+    "id": "158",
+    "type": "WEAPONS",
+    "name": "Earthcarver",
+    "preview": "Earthcarver_v2",
+    "active": true,
+    "allowedUsers": [
+      "*"
+    ],
+    "xpRequired": 100000,
+    "file": "Earthcarver.glb",
+    "reward": false,
+    "weaponid": 0,
+    "weaponname": "Knife",
+    "scale": 25,
+    "pos": [
+      2.56,
+      9.65,
+      -15.55
+    ],
+    "rot": [
+      60,
+      -94,
+      -81
+    ],
+    "pos_muzzle": [
+      0,
+      0,
+      0
+    ],
+    "aiming_pos": [
+      0,
+      0,
+      0
+    ],
+    "scale_third": 37,
+    "pos_third": [
+      -2.95,
+      22.64,
+      6.1
+    ],
+    "rot_third": [
+      -123,
+      70,
+      -104
+    ],
+    "pos_muzzle_third": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "id": "159",
+    "type": "MODELS",
+    "mode": "CHARACTER",
+    "name": "Corvus",
+    "preview": "Corvus",
+    "active": true,
+    "allowedUsers": [
+      "Dan7",
+      "BaronG",
+      "XxShadowQueenxX",
+      "REY",
+      "calaso",
+      "MAHMOUD GAMAL 2",
+      "DON 99",
+      "ideal",
+      "bily30",
+      "elasticpizza354",
+      "ong2020",
+      "SUNAO5chibizou",
+      "Pura80",
+      "15teady",
+      "Mr Hacker",
+      "KELLECI",
+      "kannasniped",
+      "Sisifos",
+      "I234",
+      "Lizbetha",
+      "OP2000",
+      "sOlitary",
+      "mikakouel",
+      "hhh2222",
+      "ACZINOSERIAL",
+      "Saber3",
+      "sou2014260518",
+      "Scott"
+    ],
+    "xpRequired": 0,
+    "file": "Corvus.glb",
+    "material": "Corvus.webp?v2",
+    "scale": 0.8,
+    "hitboxMargin": 1.2,
+    "reward": false
+  },
+  {
+    "id": "160",
+    "type": "WEAPONS",
+    "name": "Prism Horizon",
+    "preview": "",
+    "active": true,
+    "allowedUsers": [
+      "Dan7"
+    ],
+    "xpRequired": 0,
+    "file": "PrismHorizon.glb",
+    "reward": false,
+    "weaponid": 0,
+    "weaponname": "Knife",
+    "scale": 37,
+    "pos": [
+      2.17,
+      12.4,
+      -10.83
+    ],
+    "rot": [
+      89,
+      -100,
+      -100
+    ],
+    "pos_muzzle": [
+      0,
+      0,
+      0
+    ],
+    "aiming_pos": [
+      0,
+      0,
+      0
+    ],
+    "scale_third": 37,
+    "pos_third": [
+      -2.95,
+      10.83,
+      -3.35
+    ],
+    "rot_third": [
+      -123,
+      70,
+      -104
+    ],
+    "pos_muzzle_third": [
+      0,
+      0,
+      0
+    ]
+  }
+]

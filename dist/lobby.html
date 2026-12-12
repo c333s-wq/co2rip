@@ -1,0 +1,23 @@
+﻿<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Community P2P</title>
+<style>
+@font-face{font-family:game;src:url(/versions/v1.985c/freeman/Freeman-Regular.ttf)}
+body{margin:0;background:radial-gradient(ellipse at top,#465c69,#121b21);color:white;display:grid;place-items:center;min-height:100vh;font:18px game,sans-serif}
+main{width:min(90%,420px);text-align:center}img{width:75%}h1{font-size:26px;letter-spacing:2px}
+section{padding:20px;background:#334048;border:3px solid #142028;border-top:4px solid orange;border-radius:6px;box-shadow:0 6px #10181d}
+button,input{padding:12px;border:2px solid #142028;border-radius:5px;font:inherit;color:white;box-sizing:border-box}
+button{background:#218bc1;cursor:pointer;text-shadow:0 2px #0005}button:hover{filter:brightness(1.15)}
+#create{background:#e88710;width:100%}form{display:flex;margin-top:12px;gap:6px}input{min-width:0;flex:1;background:#19262e;text-transform:uppercase}
+p{font:15px/1.5 system-ui;color:#c5d5df}a{color:#ffd27a}
+</style>
+<main><img src="/versions/v1.985c/logo.png" alt="Combat Online 2"><h1>COMMUNITY · P2P / NOSTR</h1>
+<section><button id="create">CREAR GRUPO</button>
+<form><input aria-label="Código de grupo" placeholder="Código de grupo" required pattern="[a-fA-F0-9]{32}" maxlength="32"><button>UNIRME</button></form>
+<p>Comparte el código con amigos que tengan esta versión. Entrad en la misma sala y mantén abierta la pestaña del anfitrión.</p>
+<a href="/versions/v1.985c/">Modo clásico</a></section>
+<p>Beta · Requiere Internet para conectar por Nostr. Solo con personas de confianza. La conexión directa puede revelar tu IP a los participantes.</p></main>
+<script>
+function go(role,code){location.href='/versions/v1.985c/?role='+role+'#group='+code}
+document.querySelector('#create').onclick=()=>go('host',Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('').toUpperCase())
+document.querySelector('form').onsubmit=e=>{e.preventDefault();go('guest',document.querySelector('input').value.toUpperCase())}
+</script></html>

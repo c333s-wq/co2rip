@@ -1,0 +1,1 @@
+co2-eu2.nadgames.com|24|EU|1/co2-as2.nadgames.com|25|AS|1/play-na1.nadgames.com|33|NA|1/

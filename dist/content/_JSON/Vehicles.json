@@ -1,0 +1,479 @@
+[
+  {
+    "id": 1,
+    "name": "Vehicle Test",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "collider_pos": [
+      0,
+      0.82,
+      -0.38
+    ],
+    "collider_radius": 0.75,
+    "collider_height": 4.5,
+    "ExitPos": [
+      2.15,
+      2,
+      -0.5
+    ],
+    "ExitPosPassenger": [
+      -2.15,
+      2,
+      -0.5
+    ],
+    "Fire": [
+      0,
+      1.13,
+      1.37
+    ],
+    "wheel_type": "Fury",
+    "wheel_scale": [
+      1.5,
+      1.5,
+      1.5
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ],
+    "wheel_radius": 0.34,
+    "wheel_width": 0.4,
+    "camera_dist": 6,
+    "Ray": [
+      -0.4,
+      0.91,
+      2.8
+    ],
+    "CollisionRayEntity": [
+      0.4,
+      0.5,
+      1.3
+    ],
+    "CollisionRayEntity2": [
+      -0.4,
+      0.5,
+      1.3
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Vehicle Test 2",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      -90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "wheel_scale": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Vehicle Test 3",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "maxEngineForce": 2000,
+    "maxBrakingForce": 120,
+    "maxSteering": 0.35,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      -90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "wheel_type": "Caravan",
+    "wheel_scale": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Vehicle Test 4",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "maxEngineForce": 3000,
+    "maxBrakingForce": 220,
+    "maxSteering": 0.5,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      -90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "wheel_type": "Diesel",
+    "wheel_scale": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Vehicle Test 5",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      -90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "wheel_type": "Fury",
+    "wheel_scale": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Vehicle Test 6",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      -90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "wheel_type": "Lagoon",
+    "wheel_scale": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Vehicle Test 7",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      -90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "wheel_type": "Megan",
+    "wheel_scale": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Vehicle Test 8",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      -90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "wheel_type": "Stranger",
+    "wheel_scale": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Vehicle Test 9",
+    "file": "VehicleTest",
+    "active": true,
+    "debug": true,
+    "mesh_pos": [
+      0,
+      1,
+      0
+    ],
+    "mesh_rot": [
+      0,
+      -90,
+      0
+    ],
+    "mesh_scale": [
+      2,
+      2,
+      2
+    ],
+    "wheel_type": "Zegato",
+    "wheel_scale": [
+      1.1,
+      1.1,
+      1.1
+    ],
+    "wheel_FL_pos": [
+      1,
+      0.35,
+      2
+    ],
+    "wheel_FR_pos": [
+      -1,
+      0.35,
+      2
+    ],
+    "wheel_RL_pos": [
+      1,
+      0.35,
+      -2
+    ],
+    "wheel_RR_pos": [
+      -1,
+      0.35,
+      -2
+    ]
+  }
+]
