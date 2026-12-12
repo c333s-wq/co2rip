@@ -6404,7 +6404,7 @@ Account.prototype.Login = function () {
               "Account" === CurrentWindow && this.MainMenu.OpenStatus("signing in to your account..");
               self_account = this;
               var _value685 = MD5(_value683 + _value684 + secret_key);
-              pc.http.post("https://combatonline2.com/content/_PHP/GetMapList.php", {
+              pc.http.post("https://combatonline2.com/content/_PHP/Login.php", {
                 name: _value683,
                 password: _value684,
                 hash: _value685
