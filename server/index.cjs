@@ -252,13 +252,18 @@ function api(arena, method, route, fields, res) {
           try {
             const text = await officialText('GetMap.php', fields);
             if (looksLikeMap(text)) {
-              // Se guarda para que el servidor comunitario pueda crear salas
-              // con mapas del catálogo oficial.
               const map = officialMap(text);
-              if (map) arena.register(map);
-              return respond(res, 200, text);
+              if (map && Array.isArray(map.objects)) {
+                arena.register(map);
+                return respond(res, 200, text);
+              }
+              console.error('Official GetMap response could not be registered for map', fields.id);
+            } else {
+              console.error('Official GetMap returned invalid data for map', fields.id);
             }
-          } catch {}
+          } catch (error) {
+            console.error('Official GetMap failed for map', fields.id, error.message);
+          }
           return respond(res, ...localMap(fields));
         })();
       }
