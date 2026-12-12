@@ -4761,7 +4761,7 @@ MainMenu.prototype.GetMapList = function (_argument358, _argument359, _argument3
   let _value478 = 0;
   true === IsPoki && (_value478 = 1);
   "Latest" === _argument358 && true === this.ShowApprovedMaps && (_value478 = 1);
-  this.currentRequest = pc.http.post("/content/_PHP/GetMapList.php", {
+  this.currentRequest = pc.http.post("https://combatonline2.com/content/_PHP/GetMapList.php", {
     offset: this.currentOffsetMapList,
     mode: _argument358,
     search: _argument359,
@@ -6404,7 +6404,7 @@ Account.prototype.Login = function () {
               "Account" === CurrentWindow && this.MainMenu.OpenStatus("signing in to your account..");
               self_account = this;
               var _value685 = MD5(_value683 + _value684 + secret_key);
-              pc.http.post("/content/_PHP/Login.php", {
+              pc.http.post("https://combatonline2.com/content/_PHP/GetMapList.php", {
                 name: _value683,
                 password: _value684,
                 hash: _value685
