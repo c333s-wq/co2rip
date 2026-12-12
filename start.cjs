@@ -1,4 +1,6 @@
-﻿process.env.OFFICIAL_API='0'
+if (process.env.OFFICIAL_API === undefined) {
+ process.env.OFFICIAL_API = process.env.RENDER === 'true' ? '1' : '0'
+}
 const {server}=require('./server/index.cjs').createServer()
 const port=Number(process.env.PORT||8097)
 server.listen(port,'0.0.0.0',()=>{
