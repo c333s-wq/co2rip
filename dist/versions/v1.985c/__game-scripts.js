@@ -48652,7 +48652,7 @@ window.COMMUNITY_ORIGIN = "";
     region.MainMenu.MapListNextBtn.button.active = region.totalPages > 1;
   }
   function openPublicRoomDirectory(region) {
-    if (region.publicRoomDirectoryActive) return;
+    if (!region || !region.MainMenu || region.publicRoomDirectoryActive) return;
     region._communityRoomDirectory && region._communityRoomDirectory.close();
     clearInterval(region._communityRoomRefreshTimer);
     clearTimeout(region._communityRoomInitialTimer);
@@ -48704,13 +48704,22 @@ window.COMMUNITY_ORIGIN = "";
   const setGalleryMode = MainMenu.prototype.SetGalleryMode;
   MainMenu.prototype.SetGalleryMode = function (mode) {
     const result = setGalleryMode.call(this, mode);
-    if (this.Region) {
+    if (this.Region && this.Region.MainMenu) {
       if (mode === 'Servers') {
         openPublicRoomDirectory(this.Region);
         renderPublicRooms(this.Region);
       } else {
         closePublicRoomDirectory(this.Region);
       }
+    }
+    return result;
+  };
+  const initializeRegion = Region.prototype.initialize;
+  Region.prototype.initialize = function (...args) {
+    const result = initializeRegion.apply(this, args);
+    if (this.MainMenu.currenGalleryMode === 'Servers') {
+      openPublicRoomDirectory(this);
+      renderPublicRooms(this);
     }
     return result;
   };
