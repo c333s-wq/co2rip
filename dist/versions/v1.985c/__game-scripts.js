@@ -49292,6 +49292,7 @@ window.COMMUNITY_ORIGIN = "";
   checkLocalServer().catch(() => { /* Sin otro servidor local, continúa en este puerto. */ });
 
   const tr = (_spanish, english) => english;
+  let welcomeTimer = null;
   const text = (tag, value, css) => {
     const node = document.createElement(tag);
     if (value) node.textContent = value;
@@ -49550,7 +49551,11 @@ window.COMMUNITY_ORIGIN = "";
 
   function welcome(menu) {
     const ui = show(menu,'Welcome to Combat Online 2 revive');
-    if (!ui) return;
+    if (!ui) {
+      scheduleWelcome(menu,1000);
+      return;
+    }
+    ui.dialog.addEventListener('close',() => scheduleWelcome(menu,5 * 60 * 1000),{once:true});
     const message = text('p',
       "Thanks for playing! This is a revival of the original Combat Online 2. If you find any bugs, we'd really appreciate it if you reported them in our Discord server. You will also find the latest news, updates and suggest changes or ideas there. Enjoy the game!",
       'co-hint');
@@ -49562,6 +49567,20 @@ window.COMMUNITY_ORIGIN = "";
     const linkLine = text('p');
     linkLine.append(link);
     ui.body.append(message,linkLine,action('Close',() => ui.dialog.close()));
+  }
+
+  function scheduleWelcome(menu,delay) {
+    clearTimeout(welcomeTimer);
+    welcomeTimer = setTimeout(() => {
+      const root = menu.MainMenuRoot;
+      const inMenu = Boolean(root &&
+        (typeof root.enabledInHierarchy === 'boolean' ? root.enabledInHierarchy : root.enabled));
+      if (!inMenu || menu.DisableButtons || document.getElementById('community-dialog')) {
+        scheduleWelcome(menu,1000);
+        return;
+      }
+      welcome(menu);
+    },delay);
   }
 
   function moderation(menu) {
@@ -49650,7 +49669,8 @@ window.COMMUNITY_ORIGIN = "";
       credit.setAttribute('aria-hidden','true');
       document.body.append(credit);
     }
-    const pause = menu.GameRoot.findByName('PauseUI');
+    const pause = menu.SmartFoxServer?.GameController?.PauseUI ||
+      menu.GameRoot?.findByName('PauseUI');
     const editorLoading = menu.MapEditorRoot.findByName('MapEditorLoadingUI');
     const loadingScreens = [
       menu.DownloadUI,
@@ -49666,9 +49686,10 @@ window.COMMUNITY_ORIGIN = "";
       (typeof entity.enabledInHierarchy === 'boolean' ? entity.enabledInHierarchy : entity.enabled));
     let controls = document.getElementById('community-room-controls');
     if (!controls) {
-      controls = text('button','ANTI-CHEAT','community-room-controls');
+      controls = text('button','ROOM ADMIN','community-room-controls');
       controls.id = 'community-room-controls';
       controls.type = 'button';
+      controls.setAttribute('aria-label','Open room administration and anti-cheat controls');
       controls.addEventListener('click',() => moderation(menu));
       document.body.append(controls);
     }
@@ -49679,9 +49700,7 @@ window.COMMUNITY_ORIGIN = "";
         wasVisible = visible;
         credit.style.display = visible ? 'block' : 'none';
       }
-      const connection = menu.SmartFoxServer?.sfs;
-      const room = connection?.lastJoinedRoom;
-      controls.style.display = Boolean(isActive(pause) && room) ? 'block' : 'none';
+      controls.style.display = isActive(pause) ? 'block' : 'none';
     };
     menu.app.on('postupdate',update);
     menu.app.once('destroy',() => menu.app.off('postupdate',update));
