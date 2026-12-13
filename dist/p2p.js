@@ -3,6 +3,13 @@
  const requestedRole=params.get('role')
  const suppliedKey=new URLSearchParams(location.hash.slice(1)).get('group')
  const guest=requestedRole==='guest'
+ if(guest)window.returnToP2PHostMenu=()=>{
+  const url=new URL('/versions/v1.985c/',location.origin)
+  url.searchParams.set('role','host')
+  const android=params.get('android')
+  if(android)url.searchParams.set('android',android)
+  location.replace(url.href)
+ }
  if(guest&&!/^[A-F0-9]{32}$/i.test(suppliedKey||''))return
  const key=/^[A-F0-9]{32}$/i.test(suppliedKey||'')?suppliedKey:
   [...crypto.getRandomValues(new Uint8Array(16))].map(value=>value.toString(16).padStart(2,'0')).join('').toUpperCase()
@@ -21,21 +28,10 @@
  window.registerP2PMap=map=>{
   if(host&&worker)worker.postMessage({type:'register-map',map})
  }
- const badge=document.createElement('a')
- badge.href='/'
- badge.style.cssText='position:fixed;bottom:4px;left:4px;z-index:2147483647;background:#13202bef;color:#ffca58;font:bold 13px monospace;padding:7px;text-decoration:none;border-radius:4px'
- document.body.append(badge)
- let current,ready=false,ended=false,relays=0,directoryRelays=0,activeRoom=null,publishTimer=null,signal,directorySignal,publicDirectory
+ let current,ready=false,ended=false,activeRoom=null,publishTimer=null,signal,directorySignal,publicDirectory
  const hostKeyPair=host?crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']):null
  window.p2pHostSignalPubkey=''
- const show=message=>badge.textContent='Nostr · '+message
  const relay=(id,type,value)=>signal?.send(id,type,value)
- const connectedPeers=()=>[...links.values()].filter(link=>link.channel?.readyState==='open').length
- function refresh(){
-  if(ended)return
-  const state=host?(activeRoom?'Anfitrión en partida':ready?'Esperando partida':'Sin relays'):(ready?'Conectado':'Buscando anfitrión')
-  show(state+' · '+directoryRelays+'/3 relays · '+connectedPeers()+' pares')
- }
  function encodeBase64(input){
   const bytes=input instanceof Uint8Array?input:new Uint8Array(input)
   let binary=''
@@ -66,7 +62,6 @@
    publicDirectory?.publish(activeRoom.roomId,{game:'co2rip',roomId:activeRoom.roomId,closed:true})
   }catch(error){console.warn('Could not close Nostr room listing',error.message)}
   activeRoom=null
-  refresh()
  }
  async function publishRoom(){
   if(!host||!activeRoom||activeRoom.protected||!publicDirectory||!directorySignal?.pubkey)return
@@ -127,9 +122,9 @@
   const requestId=value.requestId
   const roomId=String(value.roomId||'')
   const reject=reason=>directorySignal?.send(id,'answer',{kind:'join-denied',roomId,requestId,reason})
-  if(!activeRoom||activeRoom.protected||activeRoom.roomId!==roomId)return reject('La sala ya no está disponible')
+  if(!activeRoom||activeRoom.protected||activeRoom.roomId!==roomId)return reject('This room is no longer available')
   if(!/^[0-9a-f]{32}$/i.test(requestId||'')||typeof value.guestEcdhPublicKey!=='string')return
-  if(activeRoom.players+pendingJoins.size>=activeRoom.capacity||links.size>=7)return reject('La sala está llena')
+  if(activeRoom.players+pendingJoins.size>=activeRoom.capacity||links.size>=7)return reject('This room is full')
   if(pendingJoins.has(requestId))return
   const reservation={timer:setTimeout(()=>pendingJoins.delete(requestId),45000)}
   pendingJoins.set(requestId,reservation)
@@ -146,7 +141,7 @@
   }catch(error){
    clearTimeout(reservation.timer)
    pendingJoins.delete(requestId)
-   reject('No se pudo preparar la conexión')
+   reject('Unable to join this room. Please try again.')
    console.warn('Nostr P2P join handshake failed',error.message)
   }
  }
@@ -154,9 +149,9 @@
   if(!room||! /^[0-9a-f]{64}$/i.test(room.signalPubkey||'')||
      typeof room.hostEcdhPublicKey!=='string'||
      !/^\d{1,12}$/.test(String(room.roomId||''))) {
-   throw new Error('La sala publicada no es válida')
+   throw new Error('This room is unavailable')
   }
-  if(room.signalPubkey===window.p2pHostSignalPubkey)throw new Error('Ya eres el anfitrión de esta sala')
+  if(room.signalPubkey===window.p2pHostSignalPubkey)throw new Error('You are already hosting this room')
   const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey'])
   const guestEcdhPublicKey=encodeBase64(await crypto.subtle.exportKey('raw',pair.publicKey))
   const requestId=[...crypto.getRandomValues(new Uint8Array(16))].map(value=>value.toString(16).padStart(2,'0')).join('')
@@ -164,7 +159,7 @@
   try{
    const response=await new Promise((resolve,reject)=>{
     let sent=false,settled=false
-    const timer=setTimeout(()=>finish(new Error('El anfitrión no respondió')),27000)
+    const timer=setTimeout(()=>finish(new Error('This room could not be reached')),27000)
     function finish(error,value){
      if(settled)return
      settled=true
@@ -174,7 +169,7 @@
     connection=window.nostrSignal(directoryTopic,true,({id,type,value})=>{
      if(type!=='answer'||id!==room.signalPubkey||value?.roomId!==room.roomId||
         value?.requestId!==requestId)return
-     if(value.kind==='join-denied')finish(new Error(value.reason||'La sala ya no está disponible'))
+     if(value.kind==='join-denied')finish(new Error(value.reason||'This room is no longer available'))
      else if(value.kind==='join-response')finish(null,value)
     },count=>{
      if(count&&!sent){
@@ -186,7 +181,7 @@
    const hostPublic=await crypto.subtle.importKey('raw',decodeBase64(response.hostEcdhPublicKey),{name:'ECDH',namedCurve:'P-256'},false,[])
    const shared=await crypto.subtle.deriveKey({name:'ECDH',public:hostPublic},pair.privateKey,{name:'AES-GCM',length:256},false,['decrypt'])
    const group=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decodeBase64(response.iv)},shared,decodeBase64(response.encryptedGroup)))
-   if(!/^[A-F0-9]{32}$/i.test(group))throw new Error('Respuesta inválida del anfitrión')
+   if(!/^[A-F0-9]{32}$/i.test(group))throw new Error('This room could not be joined')
    const url=new URL('/versions/v1.985c/',location.origin)
    url.searchParams.set('role','guest')
    url.searchParams.set('room',room.roomId)
@@ -212,19 +207,17 @@
  }
  if(worker){
   worker.onmessage=({data:{id,raw}})=>id===0?deliver(raw):sendChannel(links.get(id)?.channel,raw)
-  worker.onerror=()=>stop('Error del anfitrión')
+  worker.onerror=()=>stop()
  }
  function activate(){
   ready=true
-  refresh()
   current?.open()
  }
- function stop(reason){
+ function stop(){
   if(ended)return
   ended=true
   ready=false
   closePublishedRoom()
-  show(reason+' · Volver')
   current?.close()
   signal?.close()
   directorySignal?.close()
@@ -260,12 +253,12 @@
   if(!link)return
   links.delete(id)
   link.pc.close()
-  if(host){worker.postMessage({id,raw:'close'});refresh()}
-  else stop('Conexión perdida')
+  if(host)worker.postMessage({id,raw:'close'})
+  else stop()
  }
  function attach(id,link,channel){
   link.channel=channel
-  channel.onopen=()=>{if(host)refresh();else{signal.close();activate()}}
+  channel.onopen=()=>{if(!host){signal.close();activate()}}
   channel.onmessage=({data})=>{
    if(typeof data!=='string')return
    if(host){
@@ -313,8 +306,6 @@
  let chain=Promise.resolve()
  if(host){
   publicDirectory=window.nostrDirectory(()=>{},count=>{
-   directoryRelays=count
-   if(ready)refresh()
    if(count&&activeRoom)void publishRoom()
   })
   directorySignal=window.nostrSignal(directoryTopic,true,msg=>{
@@ -325,11 +316,8 @@
  signal=window.nostrSignal(key,host,msg=>{
   chain=chain.then(()=>handle(msg)).catch(error=>{console.warn(error);drop(msg.id)})
  },count=>{
-  relays=count
   if(host&&count&&!ready)activate()
-  else if(host&&ready)refresh()
-  else if(!ready)show(count?'Buscando anfitrión…':'Sin relays')
  })
  if(host)window.addEventListener('pagehide',closePublishedRoom,{once:true})
- setTimeout(()=>{if(!ready)stop('No se pudo conectar')},45000)
+ setTimeout(()=>{if(!ready)stop()},45000)
 })()

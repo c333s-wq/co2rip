@@ -48468,6 +48468,15 @@ window.COMMUNITY_ORIGIN = "";
       window.communityP2PConnect = previous;
     }
   };
+  const backToMenu = SmartFoxServer.prototype.BackToMenu;
+  SmartFoxServer.prototype.BackToMenu = function (...args) {
+    const result = backToMenu.apply(this, args);
+    if (new URLSearchParams(location.search).get('role') === 'guest' &&
+        typeof window.returnToP2PHostMenu === 'function') {
+      window.returnToP2PHostMenu();
+    }
+    return result;
+  };
   const initializeMainMenu = MainMenu.prototype.initialize;
   MainMenu.prototype.initialize = function (...args) {
     const result = initializeMainMenu.apply(this, args);
@@ -48481,7 +48490,7 @@ window.COMMUNITY_ORIGIN = "";
         if (attempts >= 160) {
           this.communityP2PJoinTimer = null;
           console.error('P2P guest startup timed out before game assets loaded');
-          this.Popup.OpenPopup('P2P ROOM', 'NO SE PUDO PREPARAR LA PARTIDA. INTÉNTALO DE NUEVO.');
+          this.Popup.OpenPopup('ROOM UNAVAILABLE', 'Unable to start the match. Please try again.');
           return;
         }
         this.communityP2PJoinTimer = setTimeout(joinRoom, 250);
@@ -48637,11 +48646,11 @@ window.COMMUNITY_ORIGIN = "";
     region.totalPages = Math.ceil(rooms.length / (true === IsMobile && false === IsTablet ? 10 : 15));
     region.currentPageIndex = 0;
     region.MainMenu.LobbyPlayersOnline.element.text =
-      '[color="#FFD500"]' + rooms.length + '[/color] PUBLIC P2P ROOMS · ' + publicRelayCount + '/3 RELAYS';
+      '[color="#FFD500"]' + rooms.length + '[/color] PUBLIC ROOMS';
     if (!rooms.length) {
       region.MainMenu.LoadingMapsMessage(publicRelayCount
-        ? 'NO PUBLIC P2P ROOMS AVAILABLE'
-        : 'PUBLIC ROOM DIRECTORY UNAVAILABLE', false);
+        ? 'NO PUBLIC ROOMS AVAILABLE'
+        : 'PUBLIC ROOMS ARE TEMPORARILY UNAVAILABLE', false);
       region.MainMenu.MapListPrevioustBtn.button.active = false;
       region.MainMenu.MapListNextBtn.button.active = false;
       return;
@@ -48665,7 +48674,7 @@ window.COMMUNITY_ORIGIN = "";
     region.MainMenu.DisableAllGalleries();
     region.MainMenu.MapListPrevioustBtn.button.active = false;
     region.MainMenu.MapListNextBtn.button.active = false;
-    region.MainMenu.LoadingMapsMessage('CONNECTING TO PUBLIC ROOMS..', true);
+    region.MainMenu.LoadingMapsMessage('CONNECTING TO PUBLIC ROOMS...', true);
     try {
       region._communityRoomDirectory = window.nostrDirectory(event => {
         const key = event.pubkey + ':' + event.roomId;
@@ -48686,7 +48695,7 @@ window.COMMUNITY_ORIGIN = "";
       region._communityRoomInitialTimer = setTimeout(() => renderPublicRooms(region), 8000);
     } catch (error) {
       console.error('Public Nostr room list failed to initialize', error);
-      region.MainMenu.LoadingMapsMessage('PUBLIC ROOM DIRECTORY UNAVAILABLE', false);
+      region.MainMenu.LoadingMapsMessage('PUBLIC ROOMS ARE TEMPORARILY UNAVAILABLE', false);
     }
   }
   function closePublicRoomDirectory(region) {
@@ -48734,7 +48743,7 @@ window.COMMUNITY_ORIGIN = "";
     this.connectingtoregion = false;
     this.MainMenu.OpenWindow('Lobby');
     this.MainMenu.SetGalleryMode('Servers');
-    this.ServerNameText.element.text = 'PUBLIC P2P ROOMS';
+    this.ServerNameText.element.text = 'PUBLIC ROOMS';
     openPublicRoomDirectory(this);
     renderPublicRooms(this);
   };
@@ -48763,14 +48772,14 @@ window.COMMUNITY_ORIGIN = "";
   MainMenu.prototype.JoinRoomFromButton = function (room, fields) {
     if (!room || !room._publicP2PRoom) return joinRoomFromButton.call(this, room, fields);
     if (room._publicP2PRoom.owned) {
-      this.Popup.OpenPopup('P2P ROOM', 'THIS IS YOUR ROOM. YOU ARE THE HOST.');
+      this.Popup.OpenPopup('YOUR ROOM', 'You created this room and cannot join it.');
       return;
     }
-    this.OpenStatus('CONNECTING TO HOST..');
+    this.OpenStatus('JOINING ROOM...');
     this.RoomInfoWindow.enabled = false;
     window.joinPublicP2PRoom(room._publicP2PRoom).catch(error => {
       this.CloseStatus();
-      this.Popup.OpenPopup('P2P ROOM', error.message || 'UNABLE TO CONNECT TO THIS ROOM.');
+      this.Popup.OpenPopup('ROOM UNAVAILABLE', error.message || 'UNABLE TO JOIN THIS ROOM.');
     });
   };
   const loadGuest = Account.prototype.LoadGuestInfo;
@@ -49238,8 +49247,7 @@ window.COMMUNITY_ORIGIN = "";
   }
   checkLocalServer().catch(() => { /* Sin otro servidor local, continúa en este puerto. */ });
 
-  const es = (navigator.language || '').toLowerCase().startsWith('es');
-  const tr = (spanish, english) => es ? spanish : english;
+  const tr = (_spanish, english) => english;
   const text = (tag, value, css) => {
     const node = document.createElement(tag);
     if (value) node.textContent = value;
@@ -49257,7 +49265,7 @@ window.COMMUNITY_ORIGIN = "";
     menu.entity.sound.play('Button');
     const dialog = text('dialog');
     dialog.id = 'community-dialog';
-    dialog.lang = es ? 'es' : 'en';
+    dialog.lang = 'en';
     dialog.setAttribute('aria-labelledby','community-title');
     const head = text('header');
     const heading = text('h2',title);
@@ -49439,7 +49447,7 @@ window.COMMUNITY_ORIGIN = "";
   }
 
   function status(menu, scores) {
-    const ui = show(menu, scores ? tr('Clasificación en directo','Live ranking') : tr('Servidor comunitario','Community server'));
+    const ui = show(menu, scores ? tr('Clasificación en directo','Live ranking') : tr('Jugadores en línea','Players online'));
     if (!ui) return;
     const {body,dialog} = ui;
     const live = text('div',tr('Conectando…','Connecting…'),'co-live');
@@ -49448,28 +49456,6 @@ window.COMMUNITY_ORIGIN = "";
     if (scores) {
       body.append(text('p',tr('Solo se muestran las rondas públicas en curso. Los puntos se reinician al comenzar cada ronda.',
         'Only active public rounds appear here. Scores reset at the start of each round.'),'co-hint'));
-    } else {
-      const address = text('input');
-      address.type = 'text';
-      address.readOnly = true;
-      address.setAttribute('aria-label',tr('Enlace al menú','Lobby link'));
-      address.value = location.origin + '/';
-      address.addEventListener('focus',()=>address.select());
-      const copy = action(tr('Copiar enlace','Copy link'),async () => {
-        address.select();
-        try {
-          if (navigator.clipboard) await navigator.clipboard.writeText(address.value);
-          else if (!document.execCommand('copy')) throw new Error();
-          copy.textContent = tr('Enlace copiado','Link copied');
-        } catch {copy.textContent = tr('Copia el texto seleccionado','Copy selected text');}
-      });
-      const local = ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
-      body.append(text('h3',tr('Enlace al menú','Lobby link')),address);
-      body.append(text('p',local ? tr('Esta dirección solo funciona en este equipo. Para jugar en la misma red inicia ABRIR-EN-RED.cmd y usa la dirección de red que aparece en la consola.',
-        'This address only works on this computer. To play on your network, run ABRIR-EN-RED.cmd and use the network address from its console.') :
-        tr('Para invitar a tu sala, abre el menú de pausa durante la partida y copia el enlace de invitación.',
-          'To invite someone to a specific room, open the pause menu during the match and copy the invite link.'),'co-hint'));
-      body.append(copy);
     }
     let busy = false;
     async function refresh() {
@@ -49511,27 +49497,17 @@ window.COMMUNITY_ORIGIN = "";
     dialog.refresh = setInterval(refresh,6000);
   }
 
-  function info(menu, privacy) {
-    const ui = show(menu,privacy ? tr('Datos de la partida','Game data') : tr('Jugar con amigos','Play with friends'));
+  function info(menu) {
+    const ui = show(menu,tr('Privacidad','Privacy'));
     if (!ui) return;
-    const notes = privacy ? [
-      tr('El perfil es de invitado. El nombre, el personaje y los ajustes se guardan en este navegador. No introduzcas tu antigua contraseña.',
-        'You play as a guest. Your name, character and settings stay in this browser. Do not enter your old account password.'),
-      tr('El servidor mantiene las salas y las puntuaciones en memoria. Las salas públicas muestran tu nombre y tus resultados mientras juegas.',
-        'The server holds rooms and scores in memory. Public rooms show your name and scores while you play.'),
-      tr('El chat se entrega a la sala actual. El servidor del juego no guarda un historial. El proveedor de alojamiento puede registrar las conexiones.',
-        'Chat goes to the current room. The game server stores no chat history. The hosting provider may log connections.')
-    ] : [
-      tr('Pulsa PLAY para entrar en una partida pública o elige una sala en ROOM LIST.',
-        'Press PLAY for a public match or choose a room in ROOM LIST.'),
-      tr('Para crear una sala, abre BROWSE MAPS y elige un mapa. Si la quieres privada, pulsa el candado antes de CREATE ROOM.',
-        'To create a room, open BROWSE MAPS and choose a map. For a private room, use the padlock before pressing CREATE ROOM.'),
-      tr('Abre el menú de pausa y copia el enlace de invitación. Comparte la contraseña por separado. La sala desaparece cuando sale el último jugador.',
-        'Open the pause menu and copy the invite link. Share the password separately. The room closes when the last player leaves.')
+    const notes = [
+      'Choose a map to create a room. Other players can join it from the room list. Use the lock to make a private room, then share its invite link and password.',
+      'Your account name appears when you sign in. Otherwise, choose a player name. Your name, character and settings are saved in this browser.',
+      'Players in your room can see your name, score and messages. Public rooms are visible to everyone.'
     ];
-    const list = text(privacy ? 'ul' : 'ol');
+    const list = text('ul');
     for (const note of notes) list.append(text('li',note));
-    ui.body.append(list,action(tr('Entendido','Got it'),() => ui.dialog.close()));
+    ui.body.append(list,action('Got it',() => ui.dialog.close()));
   }
 
   function install(button, label, callback) {
@@ -49549,9 +49525,8 @@ window.COMMUNITY_ORIGIN = "";
     setTimeout(() => {
       install(menu.Mods.ModsBtn,'SKINS',() => profile(menu,true));
       install(menu.Ranking.RankingBtn,null,() => status(menu,true));
-      install(menu.Region.ServersBtn,'SERVER',() => status(menu,false));
-      install(menu.CapturesBtn,'HELP',() => info(menu,false));
-      install(menu.PrivacyPolicy,'PRIVACY',() => info(menu,true));
+      install(menu.Region.ServersBtn,'ONLINE',() => status(menu,false));
+      install(menu.PrivacyPolicy,'PRIVACY',() => info(menu));
     },0);
   };
 })();
