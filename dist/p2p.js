@@ -83,7 +83,6 @@
   if(activeRoom&&activeRoom.roomId!==room.roomId)closePublishedRoom()
   if(room.protected){closePublishedRoom();return}
   activeRoom=room
-  refresh()
   void publishRoom()
   if(!publishTimer)publishTimer=setInterval(()=>void publishRoom(),20000)
  }
