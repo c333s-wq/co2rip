@@ -21,6 +21,21 @@
     text-shadow: 0 1px 3px #000;
 }
 
+.community-room-controls {
+    display: none;
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    z-index: 5;
+    border: 1px solid #6c777c;
+    background: #23292c;
+    color: #f4f6f7;
+    padding: 10px 14px;
+    font: 400 15px/1.2 Freeman, "Arial Narrow", sans-serif;
+    letter-spacing: 0.04em;
+}
+.community-room-controls:hover { border-color: #ffda08; color: #ffda08 }
+
 #community-dialog {
     --gold: #ffda08;
     --steel: #30373b;
@@ -210,6 +225,29 @@
 #community-dialog li::marker { color: var(--gold); font-weight: 700 }
 #community-dialog :is(ul,ol) { margin: 0 0 20px; padding-left: 22px }
 #community-dialog .co-live { overflow: auto }
+#community-dialog .co-moderation-players { display: grid; gap: 8px }
+#community-dialog .co-moderation-player {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #4b555a;
+    padding-top: 8px;
+}
+#community-dialog .co-moderation-player .co-action {
+    margin: 0;
+    padding: 7px 10px;
+    font-size: 15px;
+}
+#community-dialog .co-moderation-player .co-action:last-child { background: #74352e }
+#community-dialog .co-moderation-warnings { margin-top: 8px }
+#community-dialog .co-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--chalk);
+    cursor: pointer;
+}
 #community-dialog .co-live :is(strong,span) { font: 400 22px var(--title) }
 #community-dialog .co-live strong { color: var(--gold) }
 #community-dialog table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums }
@@ -223,6 +261,8 @@
     #community-dialog header { padding-left: 14px }
     #community-dialog h2 { font-size: 20px }
     #community-dialog footer { margin-top: 16px }
+    #community-dialog .co-moderation-player { grid-template-columns: 1fr 1fr }
+    #community-dialog .co-moderation-player strong { grid-column: 1 / -1 }
 }
 @media (max-height: 490px) {
     #community-dialog section { padding-block: 12px }

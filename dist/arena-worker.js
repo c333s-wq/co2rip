@@ -73,6 +73,9 @@ class Room {
     const seconds = parseInt(map.settings.RoundTime, 10) * 60;
     this.roundSeconds = roundSeconds || (Number.isSafeInteger(seconds) && seconds > 0 ? seconds : 600);
     this.members = new Map();
+    this.bans = new Set();
+    this.ownerId = null;
+    this.antiCheatEnabled = true;
     this.reset(0);
   }
 
@@ -102,8 +105,14 @@ class Room {
   }
 
   join(peer, now) {
-    if (!this.members.size) this.reset(now);
+    if (!this.members.size) {
+      this.reset(now);
+      this.ownerId = peer.user.id;
+    }
     peer.room = this;
+    peer.violationCounts = new Map();
+    peer.violationTimes = new Map();
+    peer.flight = null;
     peer.user.vars = {...stats(), TeamName: 'Spectator', Ping: 0, XP: 0, PP: 0, ZP: 0, SP: 0,
       SkinID: 1, CharacterModelId: 0, Country: '', Avatar: '', PlayerColor: 'White'};
     this.broadcast({t: 'enter', user: peer.user});
@@ -111,7 +120,8 @@ class Room {
     peer.send({
       t: 'joined', room: this.listing(), users: [...this.members.values()].map(p => p.user),
       vehicles: Object.assign({}, ...Array.from(this.vehicles.values(), v => this.vehicleVars(v))),
-      scores: this.scores, settings: this.map.settings, objects: this.map.objects
+      scores: this.scores, settings: this.map.settings, objects: this.map.objects,
+      ownerId: this.ownerId, antiCheatEnabled: this.antiCheatEnabled
     });
     this.syncTime(peer, now);
   }
@@ -167,6 +177,12 @@ class Room {
     this.releaseVehicle(peer);
     this.broadcast({t: 'exit', id: peer.user.id});
     peer.room = null;
+    if (this.ownerId === peer.user.id) {
+      this.ownerId = this.members.values().next().value?.user.id ?? null;
+      if (this.ownerId !== null) {
+        this.broadcast({t:'room-state', ownerId:this.ownerId, antiCheatEnabled:this.antiCheatEnabled});
+      }
+    }
   }
 
   setTeam(peer, requested) {
@@ -191,8 +207,54 @@ class Room {
     this.change(peer, {TeamName: team, Health: 200, Shooting: false});
   }
 
+  reportViolation(peer, type, now) {
+    if (!this.antiCheatEnabled) return;
+    const count = (peer.violationCounts.get(type) || 0) + 1;
+    peer.violationCounts.set(type, count);
+    const last = peer.violationTimes.get(type) || 0;
+    if (now - last < 5000) return;
+    peer.violationTimes.set(type, now);
+    this.members.get(this.ownerId)?.send({
+      t:'anti-cheat-warning', id:peer.user.id, type, count
+    });
+  }
+
+  trackFlight(peer, previous, position, now) {
+    if (peer.vehicle || peer.user.vars.TeamName === 'Spectator' || peer.user.vars.Health <= 0) {
+      peer.flight = null;
+      return;
+    }
+    const verticalDelta = position[1] - previous[1];
+    if (verticalDelta < -1) {
+      peer.flight = null;
+      return;
+    }
+    if (Math.hypot(position[0] - previous[0], position[2] - previous[2], verticalDelta) < 0.2) return;
+    if (!peer.flight) peer.flight = {startedAt:now, startY:previous[1], peakY:position[1]};
+    peer.flight.peakY = Math.max(peer.flight.peakY, position[1]);
+    if (now - peer.flight.startedAt >= 4000 && peer.flight.peakY - peer.flight.startY >= 8) {
+      this.reportViolation(peer, 'flying', now);
+      peer.flight = null;
+    }
+  }
+
+  moderate(peer, command, data) {
+    if (peer.user.id !== this.ownerId || !isObject(data)) return;
+    if (command === 'antiCheat' && typeof data.enabled === 'boolean') {
+      this.antiCheatEnabled = data.enabled;
+      return this.broadcast({t:'room-state', ownerId:this.ownerId, antiCheatEnabled:this.antiCheatEnabled});
+    }
+    if (!['kick', 'ban'].includes(command) || !Number.isSafeInteger(data.targetId)) return;
+    const target = this.members.get(data.targetId);
+    if (!target || target === peer) return;
+    if (command === 'ban') this.bans.add(target.user.name.toLowerCase());
+    target.send({t:'removed', reason:command});
+    this.leave(target);
+  }
+
   variables(peer, data, now) {
     if (!isObject(data)) return;
+    if (data.Health !== undefined) this.reportViolation(peer, 'godmode', now);
     if (typeof data.TeamName === 'string') {
       if (now < peer.nextTeam) return;
       peer.nextTeam = now + 800;
@@ -217,8 +279,11 @@ class Room {
       } else if (vector(data.Position, 3, 500)) {
         const elapsed = Math.max(0, now - peer.lastPositionAt);
         const delta = vars.Position && Math.hypot(...data.Position.map((v,i) => v - vars.Position[i]));
-        if (!peer.lastPositionAt || !delta || delta < 3 + 0.045 * elapsed) {
+        const speedLimit = 3 + 0.045 * elapsed;
+        if (delta > speedLimit) this.reportViolation(peer, 'speed', now);
+        else if (!peer.lastPositionAt || !delta || delta <= speedLimit) {
           patch.Position = data.Position;
+          if (vars.Position) this.trackFlight(peer, vars.Position, data.Position, now);
           peer.lastPositionAt = now;
         }
       }
@@ -235,6 +300,9 @@ class Room {
   damage(peer, hit, now, self = false) {
     const target = self ? peer : this.members.get(hit.targetid);
     const from = peer.user.vars;
+    if (from.Health <= 0 && peer.reviveAt && now < peer.reviveAt - 2000) {
+      this.reportViolation(peer, 'godmode', now);
+    }
     if (!target || (!self && peer === target) || this.time <= 0 || from.Health <= 0 || from.TeamName === 'Spectator') return;
     const to = target.user.vars;
     if (to.Health <= 0 || to.TeamName === 'Spectator') return;
@@ -282,6 +350,10 @@ class Room {
     this.releaseVehicle(target);
     target.reviveAt = now + respawnMs;
     this.change(target, {Health: 0, Deaths: to.Deaths + 1, Shooting: false}, impact);
+    if (target !== peer && label(to.CurrentWeapon) && Object.hasOwn(rules, to.CurrentWeapon) &&
+        vector(to.Position, 3, 500)) {
+      this.broadcast(event('SpawnPickup', {weaponname:to.CurrentWeapon, pos:to.Position}));
+    }
     if (target !== peer) {
       this.change(peer, {Kills: from.Kills + 1});
       if (this.map.mode === TEAM) {
@@ -321,6 +393,7 @@ class Room {
       }
       case 'action':
         if (!isObject(data)) return;
+        if (packet.cmd === 'moderate') return this.moderate(peer, data.command, data);
         if (packet.cmd === 'vehicleCmd') return this.vehicleCommand(peer, data);
         if (packet.cmd === 'DoDamage') return this.damage(peer, data, now);
         if (packet.cmd === 'PlayerCmd') {
@@ -472,6 +545,7 @@ class Arena {
       room = this.rooms.get(packet.id);
       if (!room) return fail('Room unavailable');
       if (room.password !== pass) return fail('Wrong password');
+      if (room.bans.has(peer.user.name.toLowerCase())) return fail('Banned from this room');
       if (room.members.size >= room.map.capacity) return fail('Room is full');
     } else return;
     room.join(peer, now);

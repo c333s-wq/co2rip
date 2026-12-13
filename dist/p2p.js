@@ -10,7 +10,11 @@
   if(android)url.searchParams.set('android',android)
   location.replace(url.href)
  }
- if(guest&&!/^[A-F0-9]{32}$/i.test(suppliedKey||''))return
+ if(guest&&!/^[A-F0-9]{32}$/i.test(suppliedKey||'')){
+  window.joinPublicP2PRoom=async()=>{throw new Error('Open the host lobby to join public rooms')}
+  window.returnToP2PHostMenu()
+  return
+ }
  const key=/^[A-F0-9]{32}$/i.test(suppliedKey||'')?suppliedKey:
   [...crypto.getRandomValues(new Uint8Array(16))].map(value=>value.toString(16).padStart(2,'0')).join('').toUpperCase()
  if(!guest&&!suppliedKey){

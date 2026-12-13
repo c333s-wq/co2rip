@@ -48261,6 +48261,9 @@ window.COMMUNITY_ORIGIN = "";
     constructor(packet, me) {
       super();
       Object.assign(this, listing(packet.room));
+      this.ownerId = packet.ownerId ?? null;
+      this.antiCheatEnabled = packet.antiCheatEnabled !== false;
+      this.warnings = [];
       this.players = new Map();
       for (const user of packet.users) {
         const player = user.id === me.id ? me : new Player(user);
@@ -48369,6 +48372,21 @@ window.COMMUNITY_ORIGIN = "";
           return this.emit(E.PING_PONG, {lagValue:(performance.now() - packet.time) / 2});
       }
       if (!room) return;
+      if (packet.t === 'room-state') {
+        room.ownerId = packet.ownerId;
+        room.antiCheatEnabled = packet.antiCheatEnabled;
+        return;
+      }
+      if (packet.t === 'anti-cheat-warning') {
+        room.warnings.push({...packet, at:Date.now()});
+        if (room.warnings.length > 25) room.warnings.shift();
+        return;
+      }
+      if (packet.t === 'removed') {
+        window.communityRoomRemovalReason = packet.reason;
+        this.socket?.close();
+        return;
+      }
       const user = room.getUserById(packet.id);
       switch (packet.t) {
         case 'enter': {
@@ -48785,6 +48803,10 @@ window.COMMUNITY_ORIGIN = "";
       this.Popup.OpenPopup('YOUR ROOM', 'You created this room and cannot join it.');
       return;
     }
+    if (typeof window.joinPublicP2PRoom !== 'function') {
+      this.Popup.OpenPopup('ROOM UNAVAILABLE', 'Reload the game to restore public room connections.');
+      return;
+    }
     this.OpenStatus('JOINING ROOM...');
     this.RoomInfoWindow.enabled = false;
     window.joinPublicP2PRoom(room._publicP2PRoom).catch(error => {
@@ -48795,7 +48817,7 @@ window.COMMUNITY_ORIGIN = "";
   const loadGuest = Account.prototype.LoadGuestInfo;
   Account.prototype.LoadGuestInfo = function () {
     loadGuest.call(this);
-    this.AccountText.element.text = readName(this).toUpperCase();
+    this.AccountText.element.text = window.communityGetPlayerName(this).toUpperCase();
   };
 
   // ---------------------------------------------------------------------------
@@ -49514,6 +49536,78 @@ window.COMMUNITY_ORIGIN = "";
     ui.body.append(list,action('Got it',() => ui.dialog.close()));
   }
 
+  function moderation(menu) {
+    const ui = show(menu,tr('Controles de la sala','Room controls'));
+    if (!ui) return;
+    const {dialog,body} = ui;
+    const state = text('p','','co-hint');
+    const toggleLabel = text('label',tr('Anti-cheat','Anti-cheat'),'co-toggle');
+    const toggle = text('input');
+    toggle.type = 'checkbox';
+    toggleLabel.prepend(toggle);
+    const warningHeading = text('h3',tr('Avisos recientes','Recent alerts'));
+    const warnings = text('ul','','co-moderation-warnings');
+    const playerHeading = text('h3',tr('Jugadores','Players'));
+    const players = text('div','','co-moderation-players');
+    body.append(state,toggleLabel,warningHeading,warnings,playerHeading,players);
+    const connection = menu.SmartFoxServer?.sfs;
+    const room = connection?.lastJoinedRoom;
+    let updating = false;
+    function render() {
+      if (!dialog.open) return;
+      const currentRoom = connection?.lastJoinedRoom;
+      const isOwner = Boolean(currentRoom && connection?.mySelf &&
+        currentRoom.ownerId === connection.mySelf.id);
+      state.textContent = currentRoom
+        ? isOwner ? tr('Eres el dueño de la sala.','You own this room.')
+          : tr('Solo el dueño de la sala puede moderar.','Only the room owner can moderate.')
+        : tr('No estás conectado a una sala.','You are not connected to a room.');
+      toggle.checked = currentRoom?.antiCheatEnabled !== false;
+      toggle.disabled = !isOwner || updating;
+      players.replaceChildren();
+      const others = currentRoom?.getUserList().filter(player => player.id !== connection.mySelf.id) || [];
+      if (!others.length) players.append(text('p',tr('No hay otros jugadores en la sala.','No other players are in this room.')));
+      for (const player of others) {
+        const row = text('div','','co-moderation-player');
+        row.append(text('strong',player.name));
+        if (isOwner) {
+          row.append(action(tr('Expulsar','Kick'),() =>
+            sendModeration('kick',player.id)));
+          row.append(action(tr('Banear','Ban'),() =>
+            sendModeration('ban',player.id)));
+        }
+        players.append(row);
+      }
+      warnings.replaceChildren();
+      const recent = currentRoom?.warnings.slice(-8).reverse() || [];
+      if (!recent.length) warnings.append(text('li',tr('Sin avisos todavía.','No alerts yet.')));
+      const kinds = {flying:'flying', speed:'speed hack', godmode:'god mode'};
+      for (const warning of recent) {
+        const player = currentRoom.getUserById(warning.id);
+        const kind = kinds[warning.type] || warning.type;
+        warnings.append(text('li',tr(
+          `${player?.name || 'Jugador'}: posible ${kind} (aviso ${warning.count}).`,
+          `${player?.name || 'Player'}: possible ${kind} (alert ${warning.count}).`
+        )));
+      }
+    }
+    function sendModeration(command,targetId) {
+      if (!connection?.isConnected || !room || connection.lastJoinedRoom !== room ||
+          room.ownerId !== connection.mySelf?.id) return;
+      updating = true;
+      connection.send({t:'action',cmd:'moderate',data:{command,targetId}});
+      setTimeout(() => {updating = false;render();},250);
+    }
+    toggle.addEventListener('change',() => {
+      if (!connection?.isConnected || !room || room.ownerId !== connection.mySelf?.id) return;
+      updating = true;
+      connection.send({t:'action',cmd:'moderate',data:{command:'antiCheat',enabled:toggle.checked}});
+      setTimeout(() => {updating = false;render();},250);
+    });
+    render();
+    dialog.refresh = setInterval(render,500);
+  }
+
   function install(button, label, callback) {
     if (!button?.button) return;
     if (label && button.children[0]?.element) button.children[0].element.text = label;
@@ -49542,12 +49636,25 @@ window.COMMUNITY_ORIGIN = "";
     ];
     const isActive = entity => Boolean(entity &&
       (typeof entity.enabledInHierarchy === 'boolean' ? entity.enabledInHierarchy : entity.enabled));
+    let controls = document.getElementById('community-room-controls');
+    if (!controls) {
+      controls = text('button',tr('CONTROLES DE SALA','ROOM CONTROLS'),'community-room-controls');
+      controls.id = 'community-room-controls';
+      controls.type = 'button';
+      controls.addEventListener('click',() => moderation(menu));
+      document.body.append(controls);
+    }
     let wasVisible = false;
     const update = () => {
       const visible = isActive(pause) || loadingScreens.some(isActive);
-      if (visible === wasVisible) return;
-      wasVisible = visible;
-      credit.style.display = visible ? 'block' : 'none';
+      if (visible !== wasVisible) {
+        wasVisible = visible;
+        credit.style.display = visible ? 'block' : 'none';
+      }
+      const connection = menu.SmartFoxServer?.sfs;
+      const room = connection?.lastJoinedRoom;
+      controls.style.display = Boolean(isActive(pause) && room &&
+        room.ownerId === connection?.mySelf?.id) ? 'block' : 'none';
     };
     menu.app.on('postupdate',update);
     menu.app.once('destroy',() => menu.app.off('postupdate',update));

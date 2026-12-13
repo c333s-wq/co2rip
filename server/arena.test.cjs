@@ -73,6 +73,76 @@ test('browser worker registers official maps without exposing placeholder rooms'
   assert.equal(joined.objects[0].name, 'Spawn');
 });
 
+test('room owner can toggle anti-cheat, receive alerts, and ban players', () => {
+  const arena = new Arena();
+  arena.register({
+    id: 'moderation-test',
+    name: 'Moderation Test',
+    mode: 'DEATHMATCH',
+    capacity: 8,
+    settings: {RoundTime: '6 MINUTES'},
+    objects: []
+  });
+  const ownerPackets = [], targetPackets = [];
+  const owner = arena.connect(packet => ownerPackets.push(packet));
+  const target = arena.connect(packet => targetPackets.push(packet));
+  arena.receive(owner, {t:'hello', name:'Host'}, 10000);
+  arena.receive(owner, {t:'create', map:'moderation-test'}, 10001);
+  const roomId = ownerPackets.find(packet => packet.t === 'joined').room.id;
+  arena.receive(target, {t:'hello', name:'Player'}, 10002);
+  arena.receive(target, {t:'join', id:roomId}, 10003);
+
+  assert.equal(ownerPackets.find(packet => packet.t === 'joined').ownerId, owner.user.id);
+  arena.receive(target, {t:'action', cmd:'moderate', data:{command:'antiCheat', enabled:false}}, 10004);
+  assert.equal(owner.room.antiCheatEnabled, true);
+
+  arena.receive(owner, {t:'action', cmd:'moderate', data:{command:'antiCheat', enabled:false}}, 10005);
+  assert.equal(owner.room.antiCheatEnabled, false);
+  arena.receive(target, {t:'vars', data:{Health:200}}, 10006);
+  assert.equal(ownerPackets.some(packet => packet.t === 'anti-cheat-warning'), false);
+
+  arena.receive(owner, {t:'action', cmd:'moderate', data:{command:'antiCheat', enabled:true}}, 10007);
+  arena.receive(target, {t:'vars', data:{Health:200}}, 20000);
+  assert.equal(ownerPackets.some(packet => packet.t === 'anti-cheat-warning' && packet.type === 'godmode'), true);
+
+  arena.receive(owner, {t:'action', cmd:'moderate', data:{command:'ban', targetId:target.user.id}}, 20001);
+  assert.equal(targetPackets.some(packet => packet.t === 'removed' && packet.reason === 'ban'), true);
+  assert.equal(owner.room.members.has(target.user.id), false);
+
+  arena.disconnect(target);
+  const returning = arena.connect(() => {});
+  arena.receive(returning, {t:'hello', name:'Player'}, 20002);
+  arena.receive(returning, {t:'join', id:roomId}, 20003);
+  assert.equal(returning.room, null);
+});
+
+test('defeated players drop their current weapon into the room', () => {
+  const arena = new Arena();
+  arena.register({
+    id: 'pickup-test',
+    name: 'Pickup Test',
+    mode: 'DEATHMATCH',
+    capacity: 8,
+    settings: {RoundTime: '6 MINUTES'},
+    objects: []
+  });
+  const packets = [];
+  const owner = arena.connect(packet => packets.push(packet));
+  const target = arena.connect(() => {});
+  arena.receive(owner, {t:'hello', name:'Host'}, 10000);
+  arena.receive(owner, {t:'create', map:'pickup-test'}, 10001);
+  const roomId = owner.room.id;
+  arena.receive(target, {t:'hello', name:'Player'}, 10002);
+  arena.receive(target, {t:'join', id:roomId}, 10003);
+
+  Object.assign(owner.user.vars, {TeamName:'DM', Health:200, Kills:0, Position:[0,0,0]});
+  Object.assign(target.user.vars, {TeamName:'DM', Health:200, Deaths:0, Position:[4,0,8], CurrentWeapon:'M1911'});
+  owner.room.eliminate(target, owner, 'RPG', 10004);
+
+  const drop = packets.find(packet => packet.t === 'event' && packet.cmd === 'SpawnPickup');
+  assert.deepEqual(drop.data, {weaponname:'M1911', pos:[4,0,8]});
+});
+
 test('ranking requests use the official Nadgames endpoint', async t => {
   if (process.env.OFFICIAL_API === '0') return t.skip('Official API forwarding is disabled');
   const originalRequest = https.request;
