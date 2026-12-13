@@ -48181,7 +48181,11 @@ window.COMMUNITY_ORIGIN = "";
 (function (native) {
   'use strict';
   const E = native.SFSEvent;
-  function readName() {
+  function readName(account) {
+    if (account?.isLogged && typeof account.username === 'string' && account.username) {
+      window.communityAccountName = account.username;
+      return account.username;
+    }
     try { return localStorage.getItem('communityName') || ''; }
     catch { return ''; }
   }
@@ -48405,7 +48409,7 @@ window.COMMUNITY_ORIGIN = "";
 
   window.SFS2X = {
     ...native, SmartFox: Connection,
-    LoginRequest: class { constructor() { this.t = 'hello'; this.name = readName(); } },
+    LoginRequest: class { constructor(account) { this.t = 'hello'; this.name = readName(account); } },
     LogoutRequest: class { constructor() { this.t = 'logout'; } },
     JoinRoomRequest: class {
       constructor(room, pass) { this.t = 'join'; this.id = room.id; this.pass = pass || ''; }
@@ -48452,18 +48456,225 @@ window.COMMUNITY_ORIGIN = "";
     if (this.CurrentChatMode !== 'DISABLED') this.SmartFoxServer.sfs?.send({t:'chat', data:message});
   };
   SmartFoxServer.prototype.Login = function () {
-    this.sfs.send(new SFS2X.LoginRequest());
+    this.sfs.send(new SFS2X.LoginRequest(this.Account));
+  };
+  function characterStat(account, key) {
+    const value = Number(account && account[key]);
+    return Number.isSafeInteger(value) && value >= 0 ? Math.min(value, 100000000) : 0;
+  }
+  function eligibleCharacterModels(account, catalog) {
+    const models = catalog || (typeof ModsInfo !== 'undefined' ? ModsInfo : []);
+    const username = account && account.isLogged ? account.username : readName(account);
+    return models.filter(model => {
+      if (!model || model.type !== 'MODELS' || model.mode !== 'CHARACTER' || model.active !== true ||
+          !Number.isSafeInteger(Number(model.id)) || Number(model.id) <= 0 ||
+          typeof model.file !== 'string' || !/^[A-Za-z0-9._-]+(?:\?[A-Za-z0-9._-]+)?$/.test(model.file)) return false;
+      const users = Array.isArray(model.allowedUsers) ? model.allowedUsers : [];
+      if (users.length && !users.includes('*') && (!account || !account.isLogged || !users.includes(username))) return false;
+      return characterStat(account, 'xp') >= Number(model.xpRequired || 0) &&
+        characterStat(account, 'pp') >= Number(model.ppRequired || 0) &&
+        characterStat(account, 'zp') >= Number(model.zpRequired || 0) &&
+        characterStat(account, 'sp') >= Number(model.spRequired || 0);
+    });
+  }
+  function selectedCharacterModel(account) {
+    let id = '';
+    try { id = localStorage.getItem('communityCharacterModel') || ''; } catch {}
+    return eligibleCharacterModels(account).find(model => String(model.id) === id) || null;
+  }
+  function applyCharacterModel(loader, account, model) {
+    if (!loader || !model || typeof loader.LoadCharacterModel !== 'function') return;
+    loader.LoadCharacterModel(JSON.stringify([String(model.id)]),
+      account && account.isLogged ? account.username : (readName(account) || 'Guest'),
+      characterStat(account, 'xp'), characterStat(account, 'pp'),
+      characterStat(account, 'zp'), characterStat(account, 'sp'));
+  }
+  window.communityEligibleCharacterModels = eligibleCharacterModels;
+  SmartFoxServer.prototype.SetCharacterModelId = function (id) {
+    const model = eligibleCharacterModels(this.Account).find(item => Number(item.id) === Number(id)) || null;
+    const selectedId = model ? Number(model.id) : 0;
+    this.CharacterModelId = selectedId;
+    try { localStorage.setItem('communityCharacterModel', String(selectedId || '')); } catch {}
+    if (model) applyCharacterModel(this.ModsLoader, this.Account, model);
+    if (this.sfs && this.sfs.lastJoinedRoom) {
+      const variables = [new SFS2X.SFSUserVariable('CharacterModelId', selectedId)];
+      for (const key of ['xp', 'pp', 'zp', 'sp']) {
+        variables.push(new SFS2X.SFSUserVariable(key.toUpperCase(), characterStat(this.Account, key)));
+      }
+      this.sfs.send(new SFS2X.SetUserVariablesRequest(variables));
+    }
+  };
+  const setGameSkin = GameManager.prototype.SetSkin;
+  GameManager.prototype.SetSkin = function (skinId) {
+    const result = setGameSkin.call(this, skinId);
+    const model = selectedCharacterModel(this.Account);
+    if (model) setTimeout(() => applyCharacterModel(this.ModsLoader, this.Account, model), 0);
+    return result;
+  };
+  const roomJoinVars = SmartFoxServer.prototype.RoomJoinVars;
+  SmartFoxServer.prototype.RoomJoinVars = function (mods) {
+    const result = roomJoinVars.call(this, mods);
+    const model = selectedCharacterModel(this.Account);
+    const variables = [new SFS2X.SFSUserVariable('CharacterModelId', model ? Number(model.id) : 0)];
+    for (const key of ['xp', 'pp', 'zp', 'sp']) {
+      variables.push(new SFS2X.SFSUserVariable(key.toUpperCase(), characterStat(this.Account, key)));
+    }
+    this.sfs.send(new SFS2X.SetUserVariablesRequest(variables));
+    return result;
+  };
+  const syncRemotePlayer = SmartFoxServer.prototype.SyncRemotePlayer;
+  SmartFoxServer.prototype.SyncRemotePlayer = function (user, changedVars) {
+    const result = syncRemotePlayer.call(this, user, changedVars);
+    const characterModel = user.getVariable('CharacterModelId');
+    const modelId = characterModel && characterModel.value;
+    const player = remotePlayers.find(item => item.user.id === user.id);
+    const loader = player && player.entity.script.modsLoader;
+    if (Number.isSafeInteger(modelId) && modelId > 0 && loader && loader.communityCharacterModelId !== modelId) {
+      const account = {isLogged:true, username:user.name};
+      for (const key of ['xp', 'pp', 'zp', 'sp']) {
+        const variable = user.getVariable(key.toUpperCase());
+        account[key] = variable ? variable.value : 0;
+      }
+      const model = eligibleCharacterModels(account).find(item => Number(item.id) === modelId);
+      if (model) {
+        loader.communityCharacterModelId = modelId;
+        applyCharacterModel(loader, account, model);
+      }
+    }
+    return result;
   };
   const connectToRegion = Region.prototype.ConnectToRegion;
+  const publicRooms = new Map();
+  let publicRelayCount = 0;
+  function parsePublicRoom(event) {
+    const value = event.value;
+    if (!value || value.game !== 'co2rip' || value.closed || String(value.roomId) !== event.roomId ||
+        !/^\d{1,12}$/.test(event.roomId) || !/^[0-9a-f]{64}$/i.test(value.signalPubkey || '') ||
+        typeof value.hostEcdhPublicKey !== 'string' || value.hostEcdhPublicKey.length > 200) return null;
+    const mode = String(value.mode || '').toUpperCase();
+    const modes = ['DEATHMATCH','TEAM DEATHMATCH','COMPETITIVE','ZOMBIE','WARFARE','SOCCERJAM','PARKOUR','PUZZLE'];
+    const mapId = String(value.mapId || '');
+    const preview = String(value.preview || '');
+    if (!modes.includes(mode) || !/^[A-Za-z0-9_-]{1,32}$/.test(mapId) ||
+        (preview && !/^[A-Za-z0-9_-]{1,80}$/.test(preview))) return null;
+    const name = String(value.name || '').replace(/[^\p{L}\p{N} _.'-]/gu, '').trim().slice(0, 40);
+    const hostName = String(value.hostName || 'Host').replace(/[^\p{L}\p{N} _.'-]/gu, '').trim().slice(0, 20) || 'Host';
+    const capacity = Number(value.capacity);
+    const players = Number(value.players);
+    if (!name || !Number.isSafeInteger(capacity) || capacity < 2 || capacity > 8 ||
+        !Number.isSafeInteger(players) || players < 1 || players > capacity) return null;
+    return {
+      roomId: event.roomId, name, hostName, mode, mapId, preview, players, capacity,
+      signalPubkey: value.signalPubkey, hostEcdhPublicKey: value.hostEcdhPublicKey
+    };
+  }
+  function renderPublicRooms(region) {
+    if (!region || !region.publicRoomDirectoryActive || region.AutoQuickPlay ||
+        region.MainMenu.currenGalleryMode !== 'Servers') return;
+    const rooms = [...publicRooms.values()].filter(item => item.expiresAt > Date.now())
+      .map(item => item.room).filter(room => room.players < room.capacity)
+      .map(room => {
+        const title = (room.hostName + ' · ' + room.name).slice(0, 40);
+        const name = [title, '', room.mode, room.preview, room.roomId, room.mapId, room.hostName,
+          'false', 'true', 'false', 'false'].join('|');
+        return {
+          id: Number(room.roomId), _id: Number(room.roomId), _name: name, name, _isGame: true, isGame: true,
+          _userCount: room.players, userCount: room.players, _maxUsers: room.capacity, maxUsers: room.capacity,
+          isPasswordProtected: false, ip: 'nostr', servercountry: 'EU',
+          _publicP2PRoom: {...room, owned: room.signalPubkey === window.p2pHostSignalPubkey}
+        };
+      });
+    rooms.sort((left, right) => right._userCount - left._userCount);
+    region.rooms = rooms;
+    region.totalPages = Math.ceil(rooms.length / (true === IsMobile && false === IsTablet ? 10 : 15));
+    region.currentPageIndex = 0;
+    region.MainMenu.LobbyPlayersOnline.element.text =
+      '[color="#FFD500"]' + rooms.length + '[/color] PUBLIC P2P ROOMS · ' + publicRelayCount + '/3 RELAYS';
+    if (!rooms.length) {
+      region.MainMenu.LoadingMapsMessage(publicRelayCount
+        ? 'NO PUBLIC P2P ROOMS AVAILABLE'
+        : 'PUBLIC ROOM DIRECTORY UNAVAILABLE', false);
+      region.MainMenu.MapListPrevioustBtn.button.active = false;
+      region.MainMenu.MapListNextBtn.button.active = false;
+      return;
+    }
+    region.MainMenu.CloseLoadingMapsMessage();
+    region.getPage(1);
+    region.MainMenu.MapListPrevioustBtn.button.active = false;
+    region.MainMenu.MapListNextBtn.button.active = region.totalPages > 1;
+  }
+  function openPublicRoomDirectory(region) {
+    region._communityRoomDirectory && region._communityRoomDirectory.close();
+    clearInterval(region._communityRoomRefreshTimer);
+    clearTimeout(region._communityRoomInitialTimer);
+    publicRooms.clear();
+    publicRelayCount = 0;
+    region.publicRoomDirectoryActive = true;
+    region.MainMenu.LoadingMapsMessage('CONNECTING TO PUBLIC ROOMS..', true);
+    try {
+      region._communityRoomDirectory = window.nostrDirectory(event => {
+        const key = event.pubkey + ':' + event.roomId;
+        const previous = publicRooms.get(key);
+        if (previous && previous.createdAt > event.createdAt) return;
+        if (event.value && event.value.closed) publicRooms.delete(key);
+        else {
+          const room = parsePublicRoom(event);
+          if (room) publicRooms.set(key, {createdAt:event.createdAt, expiresAt:event.expiresAt, room});
+          else return;
+        }
+        renderPublicRooms(region);
+      }, count => {
+        publicRelayCount = count;
+        renderPublicRooms(region);
+      });
+      region._communityRoomRefreshTimer = setInterval(() => renderPublicRooms(region), 10000);
+      region._communityRoomInitialTimer = setTimeout(() => renderPublicRooms(region), 8000);
+    } catch (error) {
+      console.error('Public Nostr room list failed to initialize', error);
+      region.MainMenu.LoadingMapsMessage('PUBLIC ROOM DIRECTORY UNAVAILABLE', false);
+    }
+  }
   Region.prototype.ConnectToRegion = function (region, refresh) {
+    this.publicRoomDirectoryActive = false;
     const result = connectToRegion.call(this, 'EU', refresh);
-    this.ServerNameText.element.text = 'COMMUNITY SERVER';
+    this.ServerNameText.element.text = 'PUBLIC P2P ROOMS';
+    openPublicRoomDirectory(this);
     return result;
+  };
+  const getRooms = Region.prototype.GetRooms;
+  Region.prototype.GetRooms = function (rooms, ip, country) {
+    const result = getRooms.call(this, rooms, ip, country);
+    renderPublicRooms(this);
+    return result;
+  };
+  const loadMapRoom = MainMenu.prototype.LoadMapRoom;
+  MainMenu.prototype.LoadMapRoom = function (room) {
+    const index = this.currentGalleryIndex;
+    const result = loadMapRoom.call(this, room);
+    if (room && room._publicP2PRoom && room._publicP2PRoom.owned) {
+      const card = this.RoomListGallery.children[index];
+      if (card && card.children[0] && card.children[0].button) card.children[0].button.active = false;
+    }
+    return result;
+  };
+  const joinRoomFromButton = MainMenu.prototype.JoinRoomFromButton;
+  MainMenu.prototype.JoinRoomFromButton = function (room, fields) {
+    if (!room || !room._publicP2PRoom) return joinRoomFromButton.call(this, room, fields);
+    if (room._publicP2PRoom.owned) {
+      this.Popup.OpenPopup('P2P ROOM', 'THIS IS YOUR ROOM. YOU ARE THE HOST.');
+      return;
+    }
+    this.OpenStatus('CONNECTING TO HOST..');
+    this.RoomInfoWindow.enabled = false;
+    window.joinPublicP2PRoom(room._publicP2PRoom).catch(error => {
+      this.CloseStatus();
+      this.Popup.OpenPopup('P2P ROOM', error.message || 'UNABLE TO CONNECT TO THIS ROOM.');
+    });
   };
   const loadGuest = Account.prototype.LoadGuestInfo;
   Account.prototype.LoadGuestInfo = function () {
     loadGuest.call(this);
-    this.AccountText.element.text = (readName() || 'GUEST').toUpperCase();
+    this.AccountText.element.text = (readName(this) || 'GUEST').toUpperCase();
   };
 
   // ---------------------------------------------------------------------------
@@ -48972,11 +49183,13 @@ window.COMMUNITY_ORIGIN = "";
   }
 
   function profile(menu, skins) {
-    const ui = show(menu, tr('Perfil de invitado','Guest profile'));
+    const ui = show(menu, tr('Perfil y personajes','Profile & characters'));
     if (!ui) return;
     const {dialog,body} = ui;
     const form = text('form');
-    const label = text('label',tr('Nombre en la partida','Player name'));
+    const loggedIn = Boolean(menu.Account && menu.Account.isLogged);
+    const accountName = loggedIn ? menu.Account.username : '';
+    const label = text('label',loggedIn ? tr('Cuenta','Account') : tr('Nombre en la partida','Player name'));
     label.htmlFor = 'co-name';
     const input = text('input');
     input.type = 'text';
@@ -48986,25 +49199,31 @@ window.COMMUNITY_ORIGIN = "";
     input.maxLength = 16;
     input.autocomplete = 'off';
     input.spellcheck = false;
-    try { input.value = localStorage.getItem('communityName') || ''; } catch {}
+    input.readOnly = loggedIn;
+    try { input.value = loggedIn ? accountName : (localStorage.getItem('communityName') || ''); } catch {}
     const description = text('p',tr(
-      'Usa de 2 a 16 letras, números, guiones o guiones bajos. Deja el campo en blanco para recibir un nombre automático.',
-      'Use 2–16 letters, numbers, dashes or underscores. Leave this blank for an automatic name.'
+      loggedIn ? 'Tu nombre de cuenta se mostrará en la partida.' :
+        'Usa de 2 a 16 letras, números, guiones o guiones bajos. Déjalo vacío para recibir un nombre automático.',
+      loggedIn ? 'Your account name will be used in the match.' :
+        'Use 2–16 letters, numbers, dashes or underscores. Leave blank for an automatic name.'
     ),'co-hint');
     description.id = 'co-hint';
     input.setAttribute('aria-describedby',description.id);
     const field = text('fieldset');
-    field.append(text('legend',tr('Personaje','Character')));
+    field.append(text('legend',tr('Personajes originales','Original characters')));
     const strip = text('div','','co-strip');
-    const selected = Number.isInteger(SkinId) && SkinId > 0 && SkinId <= 6 ? SkinId : 0;
+    let selectedModelId = '';
+    try { selectedModelId = localStorage.getItem('communityCharacterModel') || ''; } catch {}
+    const baseDefault = 'base:' + (Number.isInteger(SkinId) && SkinId >= 0 && SkinId <= 6 ? SkinId : 0);
+    let selected = selectedModelId ? 'mod:' + selectedModelId : baseDefault;
     for (let i=1;i<=7;i++) {
       const value = i % 7;
       const item = text('label');
       const radio = text('input');
       radio.type = 'radio';
       radio.name = 'skin';
-      radio.value = String(value);
-      radio.checked = value === selected;
+      radio.value = 'base:' + value;
+      radio.checked = radio.value === selected;
       const title = value ? tr('Personaje ','Character ') + value : tr('Aleatorio','Random');
       radio.setAttribute('aria-label',title);
       item.title = title;
@@ -49017,25 +49236,94 @@ window.COMMUNITY_ORIGIN = "";
       strip.append(item);
     }
     field.append(strip);
+    const modField = text('fieldset');
+    modField.append(text('legend',tr('Personajes MOD','MOD characters')));
+    const modStatus = text('p',tr('Cargando personajes…','Loading characters…'),'co-hint');
+    modStatus.setAttribute('role','status');
+    const modGrid = text('div','','co-mod-grid');
+    modField.append(modStatus,modGrid);
     const result = text('p','','co-warning');
     result.setAttribute('role','alert');
     const footer = text('footer');
     const save = text('button',tr('Guardar','Save'),'co-action');
     save.type = 'submit';
     footer.append(text('small',tr('Se guarda en este navegador.','Saved in this browser.')), save);
-    form.append(label,input,description,field,result,footer);
+    form.append(label,input,description,field,modField,result,footer);
+    async function loadCharacterModels() {
+      try {
+        let catalog = typeof ModsInfo !== 'undefined' ? ModsInfo : [];
+        if (!Array.isArray(catalog) || !catalog.length) {
+          const response = await fetch('/content/_JSON/Mods_v1.9.json',{cache:'force-cache'});
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          catalog = await response.json();
+          if (typeof ModsInfo !== 'undefined') ModsInfo = catalog;
+        }
+        const models = window.communityEligibleCharacterModels(menu.Account,catalog);
+        modGrid.replaceChildren();
+        if (selected.startsWith('mod:') && !models.some(model => 'mod:' + model.id === selected)) {
+          selected = baseDefault;
+          const fallback = strip.querySelector('input[value="' + baseDefault + '"]');
+          if (fallback) fallback.checked = true;
+        }
+        if (!models.length) {
+          modStatus.textContent = tr('No hay personajes MOD disponibles para esta cuenta.','No MOD characters are available for this account.');
+          return;
+        }
+        modStatus.textContent = '';
+        for (const model of models) {
+          const card = text('label','','co-mod-card');
+          const radio = text('input');
+          radio.type = 'radio';
+          radio.name = 'skin';
+          radio.value = 'mod:' + model.id;
+          radio.checked = radio.value === selected;
+          radio.setAttribute('aria-label',model.name);
+          card.title = model.name;
+          const visual = text('span','','co-mod-visual');
+          if (model.preview) {
+            const image = text('img');
+            image.src = '/content/_Images/Mods/' + model.preview + '.jpg';
+            image.alt = '';
+            image.addEventListener('error',() => {
+              image.remove();
+              visual.append(text('span',model.name.slice(0,1).toUpperCase(),'co-mod-fallback'));
+            },{once:true});
+            visual.append(image);
+          } else visual.append(text('span',model.name.slice(0,1).toUpperCase(),'co-mod-fallback'));
+          card.append(radio,visual,text('span',model.name,'co-mod-name'));
+          modGrid.append(card);
+        }
+      } catch (error) {
+        console.error('Unable to load MOD character catalog',error);
+        modStatus.textContent = tr('No se pudo cargar el catálogo de personajes.','Could not load the character catalog.');
+      }
+    }
+    void loadCharacterModels();
     form.addEventListener('submit', event => {
       event.preventDefault();
-      const value = input.value.trim();
-      if (value && (!/^[\p{L}\d_-]{2,16}$/u.test(value) || value in Object.prototype ||
+      const value = loggedIn ? accountName : input.value.trim();
+      if (!loggedIn && value && (!/^[\p{L}\d_-]{2,16}$/u.test(value) || value in Object.prototype ||
           /^(guest|admin|moderator|nadgames|server|system)/i.test(value))) {
         result.textContent = tr('Nombre no válido o reservado. Prueba otro.','Invalid or reserved name. Try another one.');
         input.focus();
         return;
       }
       try {
-        localStorage.setItem('communityName',value);
-        menu.SmartFoxServer.SetSkinId(Number(form.elements.skin.value));
+        if (!loggedIn) localStorage.setItem('communityName',value);
+        const [type,id] = form.elements.skin.value.split(':');
+        if (type === 'mod') {
+          const available = window.communityEligibleCharacterModels(menu.Account)
+            .some(model => Number(model.id) === Number(id));
+          if (!available) {
+            result.textContent = tr('Ese personaje MOD ya no está disponible para esta cuenta.','That MOD character is no longer available for this account.');
+            return;
+          }
+          menu.SmartFoxServer.SetCharacterModelId(Number(id));
+        } else {
+          menu.SmartFoxServer.SetCharacterModelId(0);
+          menu.SmartFoxServer.SetSkinId(Number(id));
+        }
+        if (loggedIn) window.communityAccountName = accountName;
         menu.Account.AccountText.element.text = (value || 'GUEST').toUpperCase();
         dialog.close();
         menu.entity.sound.play('Success');
@@ -49044,7 +49332,7 @@ window.COMMUNITY_ORIGIN = "";
       }
     });
     body.append(form);
-    if (skins) strip.querySelector(':checked').focus();
+    if (skins) form.querySelector(':checked')?.focus();
     else {input.focus(); input.select();}
   }
 

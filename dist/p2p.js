@@ -1,9 +1,18 @@
 (()=>{
  const params=new URLSearchParams(location.search)
- const key=new URLSearchParams(location.hash.slice(1)).get('group')
- if(!/^[A-F0-9]{32}$/i.test(key||''))return
+ const requestedRole=params.get('role')
+ const suppliedKey=new URLSearchParams(location.hash.slice(1)).get('group')
+ const guest=requestedRole==='guest'
+ if(guest&&!/^[A-F0-9]{32}$/i.test(suppliedKey||''))return
+ const key=/^[A-F0-9]{32}$/i.test(suppliedKey||'')?suppliedKey:
+  [...crypto.getRandomValues(new Uint8Array(16))].map(value=>value.toString(16).padStart(2,'0')).join('').toUpperCase()
+ if(!guest&&!suppliedKey){
+  params.set('role','host')
+  const query=params.toString()
+  history.replaceState(null,'',location.pathname+(query?'?'+query:'')+'#group='+key)
+ }
  history.replaceState(null,'',location.pathname+location.search)
- const host=params.get('role')==='host'
+ const host=!guest
  const autoRoom=params.get('room')
  const links=new Map(),pendingJoins=new Map()
  const directoryTopic='co2-public-room-discovery-v1'
@@ -14,12 +23,13 @@
  document.body.append(badge)
  let current,ready=false,ended=false,relays=0,directoryRelays=0,activeRoom=null,publishTimer=null,signal,directorySignal,publicDirectory
  const hostKeyPair=host?crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']):null
+ window.p2pHostSignalPubkey=''
  const show=message=>badge.textContent='Nostr · '+message
  const relay=(id,type,value)=>signal?.send(id,type,value)
  const connectedPeers=()=>[...links.values()].filter(link=>link.channel?.readyState==='open').length
  function refresh(){
   if(ended)return
-  const state=host?(ready?'Anfitrión':'Sin relays'):(ready?'Conectado':'Buscando anfitrión')
+  const state=host?(activeRoom?'Anfitrión en partida':ready?'Esperando partida':'Sin relays'):(ready?'Conectado':'Buscando anfitrión')
   show(state+' · '+directoryRelays+'/3 relays · '+connectedPeers()+' pares')
  }
  function encodeBase64(input){
@@ -52,6 +62,7 @@
    publicDirectory?.publish(activeRoom.roomId,{game:'co2rip',roomId:activeRoom.roomId,closed:true})
   }catch(error){console.warn('Could not close Nostr room listing',error.message)}
   activeRoom=null
+  refresh()
  }
  async function publishRoom(){
   if(!host||!activeRoom||activeRoom.protected||!publicDirectory||!directorySignal?.pubkey)return
@@ -63,7 +74,9 @@
    publicDirectory.publish(room.roomId,{
     game:'co2rip',roomId:room.roomId,name:room.name,mode:room.mode,
     mapId:room.mapId,preview:room.preview,players:room.players,
-    capacity:room.capacity,protected:false,signalPubkey:directorySignal.pubkey,hostEcdhPublicKey
+    capacity:room.capacity,protected:false,
+    hostName:window.communityAccountName||localStorage.getItem('communityName')||'Host',
+    signalPubkey:directorySignal.pubkey,hostEcdhPublicKey
    })
   }catch(error){console.warn('Could not publish Nostr room',error.message)}
  }
@@ -71,6 +84,7 @@
   if(activeRoom&&activeRoom.roomId!==room.roomId)closePublishedRoom()
   if(room.protected){closePublishedRoom();return}
   activeRoom=room
+  refresh()
   void publishRoom()
   if(!publishTimer)publishTimer=setInterval(()=>void publishRoom(),20000)
  }
@@ -142,6 +156,52 @@
    pendingJoins.delete(requestId)
    reject('No se pudo preparar la conexión')
    console.warn('Nostr P2P join handshake failed',error.message)
+  }
+ }
+ window.joinPublicP2PRoom=async room=>{
+  if(!room||! /^[0-9a-f]{64}$/i.test(room.signalPubkey||'')||
+     typeof room.hostEcdhPublicKey!=='string'||
+     !/^\d{1,12}$/.test(String(room.roomId||''))) {
+   throw new Error('La sala publicada no es válida')
+  }
+  if(room.signalPubkey===window.p2pHostSignalPubkey)throw new Error('Ya eres el anfitrión de esta sala')
+  const pair=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey'])
+  const guestEcdhPublicKey=encodeBase64(await crypto.subtle.exportKey('raw',pair.publicKey))
+  const requestId=[...crypto.getRandomValues(new Uint8Array(16))].map(value=>value.toString(16).padStart(2,'0')).join('')
+  let connection
+  try{
+   const response=await new Promise((resolve,reject)=>{
+    let sent=false,settled=false
+    const timer=setTimeout(()=>finish(new Error('El anfitrión no respondió')),27000)
+    function finish(error,value){
+     if(settled)return
+     settled=true
+     clearTimeout(timer)
+     error?reject(error):resolve(value)
+    }
+    connection=window.nostrSignal(directoryTopic,true,({id,type,value})=>{
+     if(type!=='answer'||id!==room.signalPubkey||value?.roomId!==room.roomId||
+        value?.requestId!==requestId)return
+     if(value.kind==='join-denied')finish(new Error(value.reason||'La sala ya no está disponible'))
+     else if(value.kind==='join-response')finish(null,value)
+    },count=>{
+     if(count&&!sent){
+      sent=true
+      connection.send(room.signalPubkey,'invite',{kind:'join-request',roomId:room.roomId,requestId,guestEcdhPublicKey})
+     }
+    })
+   })
+   const hostPublic=await crypto.subtle.importKey('raw',decodeBase64(response.hostEcdhPublicKey),{name:'ECDH',namedCurve:'P-256'},false,[])
+   const shared=await crypto.subtle.deriveKey({name:'ECDH',public:hostPublic},pair.privateKey,{name:'AES-GCM',length:256},false,['decrypt'])
+   const group=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:decodeBase64(response.iv)},shared,decodeBase64(response.encryptedGroup)))
+   if(!/^[A-F0-9]{32}$/i.test(group))throw new Error('Respuesta inválida del anfitrión')
+   const url=new URL('/versions/v1.985c/',location.origin)
+   url.searchParams.set('role','guest')
+   url.searchParams.set('room',room.roomId)
+   url.hash='group='+group
+   location.assign(url.href)
+  }finally{
+   connection?.close()
   }
  }
  async function gather(pc){
@@ -268,6 +328,7 @@
   directorySignal=window.nostrSignal(directoryTopic,true,msg=>{
    chain=chain.then(()=>handleDirectoryMessage(msg)).catch(error=>console.warn('Nostr directory message failed',error.message))
   },()=>{})
+  window.p2pHostSignalPubkey=directorySignal.pubkey
  }
  signal=window.nostrSignal(key,host,msg=>{
   chain=chain.then(()=>handle(msg)).catch(error=>{console.warn(error);drop(msg.id)})

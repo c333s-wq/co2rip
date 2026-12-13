@@ -51,6 +51,8 @@ function visualEffect(data) {
   }
 }
 
+const characterModelIds = new Set([91,92,93,94,95,96,97,98,100,103,104,105,106,107,109,125,129,130,133,134,135,137,150,151,154,159]);
+
 class Room {
   constructor(id, map, password, permanent, code, roundSeconds) {
     this.id = id;
@@ -102,7 +104,8 @@ class Room {
   join(peer, now) {
     if (!this.members.size) this.reset(now);
     peer.room = this;
-    peer.user.vars = {...stats(), TeamName: 'Spectator', Ping: 0, XP: 0, SkinID: 1, Country: '', Avatar: '', PlayerColor: 'White'};
+    peer.user.vars = {...stats(), TeamName: 'Spectator', Ping: 0, XP: 0, PP: 0, ZP: 0, SP: 0,
+      SkinID: 1, CharacterModelId: 0, Country: '', Avatar: '', PlayerColor: 'White'};
     this.broadcast({t: 'enter', user: peer.user});
     this.members.set(peer.user.id, peer);
     peer.send({
@@ -199,6 +202,12 @@ class Room {
     const vars = peer.user.vars;
     const patch = {};
     if (Number.isInteger(data.SkinID) && data.SkinID >= 1 && data.SkinID <= 6) patch.SkinID = data.SkinID;
+    if (Number.isInteger(data.CharacterModelId) && characterModelIds.has(data.CharacterModelId)) {
+      patch.CharacterModelId = data.CharacterModelId;
+    }
+    for (const key of ['XP','PP','ZP','SP']) {
+      if (Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= 100000000) patch[key] = data[key];
+    }
     if (label(data.PlayerColor)) patch.PlayerColor = data.PlayerColor;
     if (Number.isInteger(data.Ping) && data.Ping >= 0 && data.Ping <= 999) patch.Ping = data.Ping;
     if (vars.TeamName !== 'Spectator' && vars.Health > 0) {

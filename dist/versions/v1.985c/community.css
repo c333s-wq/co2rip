@@ -108,8 +108,70 @@
     border-color: var(--gold);
     color: var(--gold);
 }
+#community-dialog .co-mod-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    max-height: min(360px, 44vh);
+    max-height: min(360px, 44dvh);
+    overflow: auto;
+    padding: 2px;
+    scrollbar-color: #68757b #1a1f22;
+}
+#community-dialog .co-mod-card {
+    position: relative;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    padding: 5px;
+    background: #1b2226;
+    border-bottom: 2px solid #536066;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+#community-dialog .co-mod-card:hover { transform: translateY(-2px); border-color: #d3d9dc }
+#community-dialog .co-mod-card input {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+#community-dialog .co-mod-visual {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #252c30;
+}
+#community-dialog .co-mod-visual img { width: 100%; height: 100%; object-fit: cover }
+#community-dialog .co-mod-fallback {
+    color: var(--gold);
+    font: 400 34px/1 var(--title);
+    text-transform: uppercase;
+}
+#community-dialog .co-mod-name {
+    display: -webkit-box;
+    min-height: 2.5em;
+    overflow: hidden;
+    color: var(--chalk);
+    font: 400 13px/1.25 Arial, sans-serif;
+    text-align: center;
+    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+#community-dialog .co-mod-card input:checked ~ .co-mod-visual,
+#community-dialog .co-mod-card input:checked ~ .co-mod-name {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+}
 #community-dialog :is(button,input):focus-visible,
 #community-dialog .co-strip input:focus-visible + * { outline: 2px solid white; outline-offset: 2px }
+#community-dialog .co-mod-card input:focus-visible ~ .co-mod-visual { outline: 2px solid white; outline-offset: -2px }
 #community-dialog .co-warning:not(:empty) { margin-top: 12px; color: #ffb79f }
 #community-dialog footer {
     display: flex;
@@ -142,6 +204,7 @@
 #community-dialog tr:nth-child(even) { background: #171c20a6 }
 @media (max-width: 480px) {
     #community-dialog .co-strip { grid-template-columns: repeat(4,1fr); gap: 7px }
+    #community-dialog .co-mod-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
     #community-dialog header { padding-left: 14px }
     #community-dialog h2 { font-size: 20px }
     #community-dialog footer { margin-top: 16px }

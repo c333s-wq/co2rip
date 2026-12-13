@@ -318,7 +318,9 @@ async function request(arena, req, res, clientOrigin) {
   if (pathname === '/healthz') return respond(res, 200, JSON.stringify({ok:true, rooms:arena.rooms.size, players:arena.players}), json);
   if (pathname === '/api/rooms') return respond(res, 200, JSON.stringify(arena.list()), json);
   if (pathname === '/api/status') return respond(res, 200, JSON.stringify(arena.status()), json);
-  if(pathname==='/') return serveFile(req,res,root,'/lobby.html');
+  if (pathname === '/') {
+    return res.writeHead(302, {Location:version + url.search, 'Cache-Control':'no-store'}).end();
+  }
   if ( pathname === '/index.html' || pathname === version.slice(0, -1)) {
     return res.writeHead(302, {Location: version + url.search, 'Cache-Control':'no-store'}).end();
   }
@@ -326,7 +328,10 @@ async function request(arena, req, res, clientOrigin) {
   if (pathname.endsWith('/')) pathname += 'index.html';
   const served = await serveFile(req, res, root, pathname);
   if (served) return true;
-  if (!officialAvailable() || !/^\/content\/(_Upload|images)\//.test(pathname)) return respond(res, 404, 'Not found');
+  const allowedOfficialAsset = /^\/content\/(?:_Upload|images)\//.test(pathname) ||
+    /^\/content\/_Mods\/CHARACTERS(?:_TEXTURES)?\/[^/]+$/.test(pathname) ||
+    /^\/content\/_Images\/Mods\/[^/]+$/.test(pathname);
+  if (!officialAvailable() || !allowedOfficialAsset) return respond(res, 404, 'Not found');
   // Vistas previas y avatares del catálogo oficial: se descargan una vez y se
   // guardan en public para las siguientes compilaciones.
   for (const address of [officialAddress, ...OFFICIAL_ADDRESSES.filter(item => item !== officialAddress)]) {
