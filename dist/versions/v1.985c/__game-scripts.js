@@ -49490,7 +49490,7 @@ window.COMMUNITY_ORIGIN = "";
         }
         live.append(table);
       } catch {
-        live.textContent = tr('No se pudo consultar el servidor. Reintentando…','Server unavailable. Retrying…');
+        live.textContent = tr('No se pudo consultar el servidor. Reintentando…','Online status is temporarily unavailable.');
       } finally {busy = false;}
     }
     refresh();
