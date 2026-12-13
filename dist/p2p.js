@@ -17,6 +17,9 @@
  const links=new Map(),pendingJoins=new Map()
  const directoryTopic='co2-public-room-discovery-v1'
  const worker=host?new Worker('/arena-worker.js'):null
+ window.registerP2PMap=map=>{
+  if(host&&worker)worker.postMessage({type:'register-map',map})
+ }
  const badge=document.createElement('a')
  badge.href='/'
  badge.style.cssText='position:fixed;bottom:4px;left:4px;z-index:2147483647;background:#13202bef;color:#ffca58;font:bold 13px monospace;padding:7px;text-decoration:none;border-radius:4px'

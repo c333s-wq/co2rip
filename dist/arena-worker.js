@@ -391,10 +391,7 @@ class Arena {
     // Registro de mapas disponibles. Incluye los comunitarios y los del
     // servidor oficial cuando el cliente los descarga desde /content/_PHP.
     this.maps = new Map();
-    for (const map of maps) {
-      this.maps.set(map.id, map);
-      this.create(map, '', true);
-    }
+    for (const map of maps) this.maps.set(String(map.id), map);
   }
 
   // Guarda un mapa oficial ya descargado para poder crear salas con él.

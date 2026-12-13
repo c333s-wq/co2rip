@@ -1,5 +1,10 @@
-﻿const arena=new Arena(),players=new Map()
-onmessage=({data:{id,raw}})=>{
+const arena=new Arena(),players=new Map()
+onmessage=({data})=>{
+ if(data?.type==='register-map'){
+  arena.register(data.map)
+  return
+ }
+ const {id,raw}=data
  if(raw==='close'||raw==='open'){
   if(players.has(id))arena.disconnect(players.get(id))
   players.delete(id)

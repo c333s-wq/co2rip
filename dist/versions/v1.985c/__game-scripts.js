@@ -5169,20 +5169,32 @@ MainMenu.prototype.DownloadMap = function (_argument404, _argument405, _argument
         _value547 = _value541[6],
         _value548 = (_value541[7], _value541[8]),
         _value549 = _value541[9];
+      const settings = JSON.parse(_value544);
+      const objects = JSON.parse(_value545);
+      window.registerP2PMap?.({
+        id: String(_value542),
+        name: String(settings.MapName || _value542),
+        mode: String(_value543 || settings.GameMode || 'DEATHMATCH'),
+        capacity: parseInt(String(settings.MaxPlayers || ''), 10) || 8,
+        author: String(_value546 || 'Official'),
+        preview: String(_value547 || ''),
+        settings,
+        objects
+      });
       if ("EditMode" === _argument405) {
         _value540.avoidCloneCubeNext = true;
         _value540.OpenMapEditor(false);
         let _value550 = _value540.app.root.children[0].children[0].findByName("MapEditor");
         _value550.children[0].script.mapSettings.MapId = _argument404;
         _value550.script.hierarchy.DeleteObjects();
-        _value550.script.hierarchy.Objects = JSON.parse(_value545);
+        _value550.script.hierarchy.Objects = objects;
         _value550.script.hierarchy.RestoreObjects(true);
-        _value550.children[0].script.mapSettingsUi.LoadMapSettings(JSON.parse(_value544));
+        _value550.children[0].script.mapSettingsUi.LoadMapSettings(settings);
         _value540.app.root.children[0].children[1].enabled = false;
         _value540.app.root.children[0].children[0].enabled = true;
         _value550.children[0].script.mapSettingsUi.SaveWindowPublishMapButton.enabled = false;
         "Admin" !== _value540.Account.user_role && "Map Maker" !== _value540.Account.user_role || "0" === _value548 && (_value550.children[0].script.mapSettingsUi.SaveWindowPublishMapButton.button.active = true, _value550.children[0].script.mapSettingsUi.SaveWindowPublishMapButton.enabled = true);
-      } else "CreateRoom" === _argument405 && _value540.OpenCreateRoomWindow(_value547, _value543, JSON.parse(_value544), JSON.parse(_value545), _argument406, _value542, _value546, _value548, _value549, _argument407);
+      } else "CreateRoom" === _argument405 && _value540.OpenCreateRoomWindow(_value547, _value543, settings, objects, _argument406, _value542, _value546, _value548, _value549, _argument407);
       // Notify extension that room creation flow has started (for CS Maps marker sync).
       if ("CreateRoom" === _argument405 && _argument407 === true) {
         try {
@@ -48604,12 +48616,19 @@ window.COMMUNITY_ORIGIN = "";
     region.MainMenu.MapListNextBtn.button.active = region.totalPages > 1;
   }
   function openPublicRoomDirectory(region) {
+    if (region.publicRoomDirectoryActive) return;
     region._communityRoomDirectory && region._communityRoomDirectory.close();
     clearInterval(region._communityRoomRefreshTimer);
     clearTimeout(region._communityRoomInitialTimer);
     publicRooms.clear();
     publicRelayCount = 0;
     region.publicRoomDirectoryActive = true;
+    region.rooms = [];
+    region.totalPages = 0;
+    region.currentPageIndex = 0;
+    region.MainMenu.DisableAllGalleries();
+    region.MainMenu.MapListPrevioustBtn.button.active = false;
+    region.MainMenu.MapListNextBtn.button.active = false;
     region.MainMenu.LoadingMapsMessage('CONNECTING TO PUBLIC ROOMS..', true);
     try {
       region._communityRoomDirectory = window.nostrDirectory(event => {
@@ -48634,15 +48653,41 @@ window.COMMUNITY_ORIGIN = "";
       region.MainMenu.LoadingMapsMessage('PUBLIC ROOM DIRECTORY UNAVAILABLE', false);
     }
   }
+  function closePublicRoomDirectory(region) {
+    if (!region) return;
+    region.publicRoomDirectoryActive = false;
+    region._communityRoomDirectory && region._communityRoomDirectory.close();
+    region._communityRoomDirectory = null;
+    clearInterval(region._communityRoomRefreshTimer);
+    clearTimeout(region._communityRoomInitialTimer);
+    region._communityRoomRefreshTimer = null;
+    region._communityRoomInitialTimer = null;
+    publicRooms.clear();
+    publicRelayCount = 0;
+  }
+  const setGalleryMode = MainMenu.prototype.SetGalleryMode;
+  MainMenu.prototype.SetGalleryMode = function (mode) {
+    const result = setGalleryMode.call(this, mode);
+    if (this.Region) {
+      if (mode === 'Servers') {
+        openPublicRoomDirectory(this.Region);
+        renderPublicRooms(this.Region);
+      } else {
+        closePublicRoomDirectory(this.Region);
+      }
+    }
+    return result;
+  };
   Region.prototype.ConnectToRegion = function (region, refresh) {
-    this.publicRoomDirectoryActive = false;
     const result = connectToRegion.call(this, 'EU', refresh);
     this.ServerNameText.element.text = 'PUBLIC P2P ROOMS';
     openPublicRoomDirectory(this);
+    renderPublicRooms(this);
     return result;
   };
   const getRooms = Region.prototype.GetRooms;
   Region.prototype.GetRooms = function (rooms, ip, country) {
+    if (this.MainMenu.currenGalleryMode === 'Servers') openPublicRoomDirectory(this);
     const result = getRooms.call(this, rooms, ip, country);
     renderPublicRooms(this);
     return result;
