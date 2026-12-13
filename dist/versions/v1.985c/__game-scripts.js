@@ -3102,7 +3102,7 @@ Select.prototype.initialize = function () {
     alignment: new pc.Vec2(0.5, 0.5),
     text: "v",
     layers: this.entity.element.layers || [pc.LAYERID_UI]
-  }), this.entity.addChild(this.arrowEntity), this.arrowEntity.setLocalPosition(-11, 0, 1)), this.entity.element.on("mousedown", this.onMainElementClick, this), this.entity.element.on("touchstart", this.onMainElementClick, this), this.options && this.options.length > 0 && this.SetOptions(this.options), this.app.root.children[0] && this.app.root.children[0].children && (this.app.root.children[0].children[1] && (this.Menu = this.app.root.children[0].children[1].findByName("Menu")), this.app.root.children[0].children[0] && (this.MapEditor = this.app.root.children[0].children[0].findByName("MapEditor"), this.TextureListMenu = this.app.root.children[0].children[0].findByName("TextureListMenu"))), this.lastIndex = this.defaultIndex, this.on("enable", function () {
+  }), this.entity.addChild(this.arrowEntity), this.arrowEntity.setLocalPosition(-11, 0, 1)), this.entity.element.on("mousedown", this.onMainElementClick, this), this.entity.element.on("touchstart", this.onMainElementClick, this), this.options && this.options.length > 0 && this.SetOptions(this.options), this.entity.tags.has("SaveMapGameModes") && this.AddOption("ZOMBIE"), this.app.root.children[0] && this.app.root.children[0].children && (this.app.root.children[0].children[1] && (this.Menu = this.app.root.children[0].children[1].findByName("Menu")), this.app.root.children[0].children[0] && (this.MapEditor = this.app.root.children[0].children[0].findByName("MapEditor"), this.TextureListMenu = this.app.root.children[0].children[0].findByName("TextureListMenu"))), this.lastIndex = this.defaultIndex, this.on("enable", function () {
     if (this.entity.element && (this.entity.element.enabled = true, this.entity.element.useInput = true), "ChatModeFilterSelect" === this.entity.name) {
       let _value299 = this.app.root.children[0].script ? this.app.root.children[0].script.gameChat : null;
       _value299 && (this.SelectByName(_value299.CurrentChatMode), _value299.UpdatePlayerCount());
@@ -4334,7 +4334,7 @@ MainMenu.prototype.initialize = function () {
   this.StartFade = false;
   this.StartFade = true;
   var _value386 = document.createElement("style");
-  if (_value386.innerHTML = "\n    ::-webkit-input-placeholder { /* Chrome/Opera/Safari */\n        color: #dedede;\n    }\n    ::-moz-placeholder { /* Firefox 19+ */\n        color: #dedede;\n    }\n    :-ms-input-placeholder { /* IE 10+ */\n        color: #dedede;\n    }\n    :-moz-placeholder { /* Firefox 18- */\n        color: #dedede;\n    }\n    ", document.head.appendChild(_value386), this.LoadPlayerSettings(), this.RequiredXPToUploadSounds = 4500, this.RequiredXPToUploadSoundsErrorMessage = "YOU NEED TO REACH LEVEL 2 TO UPLOAD SOUNDS.", this.RequiredXPToUploadImages = 4500, this.RequiredXPToUploadImagesErrorMessage = "YOU NEED TO REACH LEVEL 2 TO UPLOAD IMAGES.", this.RequiredXPToJoinCompetitive = 4500, this.RequiredXPToJoinCompetitiveErrorMessage = "YOU NEED TO REACH LEVEL 2 TO JOIN IN COMPETITIVE.", this.MaxAllowedUploadImages = 50, this.MaxAllowedUploadSounds = 15, this.RequiredXPToAddTexts = 4500, this.RequiredXPToAddTextsErrorMessage = "YOU NEED TO REACH LEVEL 2 TO ADD TEXTS.", this.RequiredXPToChangeMapSettings = 4500, this.RequiredXPToChangeMapSettingsErrorMessage = "YOU NEED TO REACH LEVEL 2 TO CHANGE MAP SETTINGS.", this.RequiredXPToUse3D = 51000, this.RequiredXPToUse3DErrorMessage = "YOU NEED TO REACH LEVEL 5 TO USE 3D LIBRARY.", this.RequiredXPToUseScript = 51000, this.RequiredXPToUseScriptErrorMessage = "YOU NEED TO REACH LEVEL 5 TO USE SCRIPTS.", this.RequiredXPToUseVehicle = 51000, this.RequiredXPToUseVehicleErrorMessage = "YOU NEED TO REACH LEVEL 5 TO USE VEHICLE LIBRARY.", this.ChatMessages = [], this.Crossplay = "true", this.CrossplayWeb = "true", this.MapsTags = "", this.MapsTags_ = "", this.RoomFilter = "true", this.Version = "v1985", this.GetOptions(), this.progressStuckTime = 0, this.TopDownloadUI = this.app.root.children[0].children[1].findByName("TopDownloadUI"), this.TopDownloadUIloadingbgfill = this.app.root.children[0].children[1].findByName("TopDownloadUIloadingbgfill"), this.DownloadUI = this.app.root.children[0].children[1].findByName("DownloadUI"), this.Percentage = this.app.root.children[0].children[1].findByName("Percentage"), this.loadingbgfill = this.app.root.children[0].children[1].findByName("loadingbgfill"), this.FilesProgress = this.app.root.children[0].children[1].findByName("FilesProgress"), this.PlayAnyway = this.app.root.children[0].children[1].findByName("PlayAnyway"), this.PlayAnywayMessage = this.app.root.children[0].children[1].findByName("PlayAnywayMessage"), this.DownloadUIClose = this.app.root.children[0].children[1].findByName("DownloadUIClose"), this.DownloadingUI_callback = null, this.ApprovedMapsOnlyText = this.app.root.children[0].children[1].findByName("ApprovedMapsOnlyText"), this.ApprovedMapsOnlyCheckbox = this.app.root.children[0].children[1].findByName("ApprovedMapsOnlyCheckbox"), this.HadEnabledApprovedMapsOnlyCheckbox = false, this.DownloadUIClose.button.on("click", function (_argument320) {
+  if (_value386.innerHTML = "\n    ::-webkit-input-placeholder { /* Chrome/Opera/Safari */\n        color: #dedede;\n    }\n    ::-moz-placeholder { /* Firefox 19+ */\n        color: #dedede;\n    }\n    :-ms-input-placeholder { /* IE 10+ */\n        color: #dedede;\n    }\n    :-moz-placeholder { /* Firefox 18- */\n        color: #dedede;\n    }\n    ", document.head.appendChild(_value386), this.LoadPlayerSettings(), this.RequiredXPToUploadSounds = 0, this.RequiredXPToUploadSoundsErrorMessage = "YOU NEED TO REACH LEVEL 2 TO UPLOAD SOUNDS.", this.RequiredXPToUploadImages = 0, this.RequiredXPToUploadImagesErrorMessage = "YOU NEED TO REACH LEVEL 2 TO UPLOAD IMAGES.", this.RequiredXPToJoinCompetitive = 4500, this.RequiredXPToJoinCompetitiveErrorMessage = "YOU NEED TO REACH LEVEL 2 TO JOIN IN COMPETITIVE.", this.MaxAllowedUploadImages = 50, this.MaxAllowedUploadSounds = 15, this.RequiredXPToAddTexts = 0, this.RequiredXPToAddTextsErrorMessage = "YOU NEED TO REACH LEVEL 2 TO ADD TEXTS.", this.RequiredXPToChangeMapSettings = 0, this.RequiredXPToChangeMapSettingsErrorMessage = "YOU NEED TO REACH LEVEL 2 TO CHANGE MAP SETTINGS.", this.RequiredXPToUse3D = 0, this.RequiredXPToUse3DErrorMessage = "YOU NEED TO REACH LEVEL 5 TO USE 3D LIBRARY.", this.RequiredXPToUseScript = 0, this.RequiredXPToUseScriptErrorMessage = "YOU NEED TO REACH LEVEL 5 TO USE SCRIPTS.", this.RequiredXPToUseVehicle = 0, this.RequiredXPToUseVehicleErrorMessage = "YOU NEED TO REACH LEVEL 5 TO USE VEHICLE LIBRARY.", this.ChatMessages = [], this.Crossplay = "true", this.CrossplayWeb = "true", this.MapsTags = "", this.MapsTags_ = "", this.RoomFilter = "true", this.Version = "v1985", this.GetOptions(), this.progressStuckTime = 0, this.TopDownloadUI = this.app.root.children[0].children[1].findByName("TopDownloadUI"), this.TopDownloadUIloadingbgfill = this.app.root.children[0].children[1].findByName("TopDownloadUIloadingbgfill"), this.DownloadUI = this.app.root.children[0].children[1].findByName("DownloadUI"), this.Percentage = this.app.root.children[0].children[1].findByName("Percentage"), this.loadingbgfill = this.app.root.children[0].children[1].findByName("loadingbgfill"), this.FilesProgress = this.app.root.children[0].children[1].findByName("FilesProgress"), this.PlayAnyway = this.app.root.children[0].children[1].findByName("PlayAnyway"), this.PlayAnywayMessage = this.app.root.children[0].children[1].findByName("PlayAnywayMessage"), this.DownloadUIClose = this.app.root.children[0].children[1].findByName("DownloadUIClose"), this.DownloadingUI_callback = null, this.ApprovedMapsOnlyText = this.app.root.children[0].children[1].findByName("ApprovedMapsOnlyText"), this.ApprovedMapsOnlyCheckbox = this.app.root.children[0].children[1].findByName("ApprovedMapsOnlyCheckbox"), this.HadEnabledApprovedMapsOnlyCheckbox = false, this.DownloadUIClose.button.on("click", function (_argument320) {
     true !== this.DisableButtons && (this.StartDisableButtons(), this.DownloadUI.enabled = false, this.DownloadingUI_callback = null, this.CreateRoom2Callback = null, this.JoinRoom2Callback = null);
   }.bind(this)), this.PlayAnyway.button.on("click", function (_argument321) {
     true !== this.DisableButtons && (this.StartDisableButtons(), this.DownloadUI.enabled = false, this.InGameResourcesDownloaded = true, true === poki_init && false === poki_loadfinished && (window.CrazyGames.SDK.game.loadingStop(), poki_loadfinished = true), this.DownloadingUI_callback && this.DownloadingUI_callback());
@@ -4621,23 +4621,23 @@ MainMenu.prototype.GetOptions = function () {
         if ("MaxObjectsInMapEditor" === _value466) this.ClickToHighlight.maxObjectsCount = parseInt(_value465[_value466]);else {
           if ("RequiredXPToCreateClan" === _value466) this.Account.RequiredXPToCreateClan = parseInt(_value465[_value466]);else {
             if ("RequiredXPToCreateClanErrorMessage" === _value466) this.Account.RequiredXPToCreateClanErrorMessage = _value465[_value466];else {
-              if ("RequiredXPToUploadSounds" === _value466) this.RequiredXPToUploadSounds = parseInt(_value465[_value466]);else {
+              if ("RequiredXPToUploadSounds" === _value466) this.RequiredXPToUploadSounds = 0;else {
                 if ("RequiredXPToUploadSoundsErrorMessage" === _value466) this.RequiredXPToUploadSoundsErrorMessage = _value465[_value466];else {
-                  if ("RequiredXPToUploadImages" === _value466) this.RequiredXPToUploadImages = parseInt(_value465[_value466]);else {
+                  if ("RequiredXPToUploadImages" === _value466) this.RequiredXPToUploadImages = 0;else {
                     if ("RequiredXPToUploadImagesErrorMessage" === _value466) this.RequiredXPToUploadImagesErrorMessage = _value465[_value466];else {
                       if ("RequiredXPToJoinCompetitive" === _value466) this.RequiredXPToJoinCompetitive = parseInt(_value465[_value466]);else {
                         if ("RequiredXPToJoinCompetitiveErrorMessage" === _value466) this.RequiredXPToJoinCompetitiveErrorMessage = _value465[_value466];else {
                           if ("MaxAllowedUploadImages" === _value466) this.MaxAllowedUploadImages = parseInt(_value465[_value466]);else {
                             if ("MaxAllowedUploadSounds" === _value466) this.MaxAllowedUploadSounds = parseInt(_value465[_value466]);else {
-                              if ("RequiredXPToAddTexts" === _value466) this.RequiredXPToAddTexts = parseInt(_value465[_value466]);else {
+                              if ("RequiredXPToAddTexts" === _value466) this.RequiredXPToAddTexts = 0;else {
                                 if ("RequiredXPToAddTextsErrorMessage" === _value466) this.RequiredXPToAddTextsErrorMessage = _value465[_value466];else {
-                                  if ("RequiredXPToChangeMapSettings" === _value466) this.RequiredXPToChangeMapSettings = parseInt(_value465[_value466]);else {
+                                  if ("RequiredXPToChangeMapSettings" === _value466) this.RequiredXPToChangeMapSettings = 0;else {
                                     if ("RequiredXPToChangeMapSettingsErrorMessage" === _value466) this.RequiredXPToChangeMapSettingsErrorMessage = _value465[_value466];else {
-                                      if ("RequiredXPToUse3D" === _value466) this.RequiredXPToUse3D = parseInt(_value465[_value466]);else {
+                                      if ("RequiredXPToUse3D" === _value466) this.RequiredXPToUse3D = 0;else {
                                         if ("RequiredXPToUse3DErrorMessage" === _value466) this.RequiredXPToUse3DErrorMessage = _value465[_value466];else {
-                                          if ("RequiredXPToUseScript" === _value466) this.RequiredXPToUseScript = parseInt(_value465[_value466]);else {
+                                          if ("RequiredXPToUseScript" === _value466) this.RequiredXPToUseScript = 0;else {
                                             if ("RequiredXPToUseScriptErrorMessage" === _value466) this.RequiredXPToUseScriptErrorMessage = _value465[_value466];else {
-                                              if ("RequiredXPToUseVehicle" === _value466) this.RequiredXPToUseVehicle = parseInt(_value465[_value466]);else {
+                                              if ("RequiredXPToUseVehicle" === _value466) this.RequiredXPToUseVehicle = 0;else {
                                                 if ("RequiredXPToUseVehicleErrorMessage" === _value466) this.RequiredXPToUseVehicleErrorMessage = _value465[_value466];else {
                                                   if ("Crossplay" === _value466) this.Crossplay = _value465[_value466];else {
                                                     if ("CrossplayWeb" === _value466) this.CrossplayWeb = _value465[_value466];else {
@@ -11061,7 +11061,7 @@ GunBehaviour.prototype.MachineGunFire = function (_argument1006) {
       var _FireRate = this.FireRate;
       if (true === this.aiming && (_FireRate = 1.15 * this.FireRate), true === this.Shooting) {
         if (true === this.WeaponManager.disableNextShoot && false === IsMobile) return this.WeaponManager.disableNextShoot = false, void this.ReEnableCanShoot();
-        this.NextShootAllowedAt < 0 && (this.NextShootAllowedAt = _FireRate, this.LoadedBullets <= 0 && this.BulletInventory <= 0 ? (this.entity.sound.play("NoAmmo"), this.Shooting = false) : this.Shooting && (this.WeaponManager.DoRecoil(this.recoilForce, this.recoilForce2), this.RaycastBullet(1000), this.LoadedBullets -= 1, this.MuzzleFlash(), this.GameManager.PlayWeaponFireSound(this.entity.name)));
+        this.NextShootAllowedAt < 0 && (this.NextShootAllowedAt = _FireRate, this.LoadedBullets <= 0 && this.BulletInventory <= 0 ? (this.entity.sound.play("NoAmmo"), this.Shooting = false) : this.Shooting && (this.WeaponManager.DoRecoil(this.recoilForce, this.recoilForce2), this.SmartFoxServer.SendFireRateShot(this.entity.name), this.RaycastBullet(1000), this.LoadedBullets -= 1, this.MuzzleFlash(), this.GameManager.PlayWeaponFireSound(this.entity.name)));
       }
     }
   }
@@ -15656,9 +15656,6 @@ ObjectManager.prototype.ReInit = function () {
   "Admin" !== _account10.user_role && "Vanguard" !== _account10.user_role && "Map Maker" !== _account10.user_role || (this.CreateCustomTextureButton.button.active = true, this.CreateSoundButton.button.active = true);
 };
 ObjectManager.prototype.CreateZombieSpawn = function (_argument1392, _argument1393) {
-  if (false === _argument1392) {
-    if ("Admin" !== this.app.root.children[0].children[1].findByName("Menu").script.account.user_role) return;
-  }
   if (!_argument1392 && this.ClickToHighlight.objectAttached) return;
   let _Hierarchy = this.Hierarchy;
   true === this.app.root.children[0].children[2].enabled && (_Hierarchy = this.app.root.children[0].children[2].findByName("MapObjects"));
@@ -16641,6 +16638,13 @@ SpawnPointManager.prototype.initialize = function () {
   this.SelectTeam3SpawnPointButton = this.app.root.children[0].children[0].findByName("SelectTeam3SpawnPointButton");
   this.SelectTeam4SpawnPointButton = this.app.root.children[0].children[0].findByName("SelectTeam4SpawnPointButton");
   this.SelectTeam5SpawnPointButton = this.app.root.children[0].children[0].findByName("SelectTeam5SpawnPointButton");
+  this.SpawnPointLabels = [
+    this.CreateSpawnPointLabel(this.SelectTeam1SpawnPointButton, "PLAYER"),
+    this.CreateSpawnPointLabel(this.SelectTeam2SpawnPointButton, "ZOMBIE 1"),
+    this.CreateSpawnPointLabel(this.SelectTeam3SpawnPointButton, "ZOMBIE 2"),
+    this.CreateSpawnPointLabel(this.SelectTeam4SpawnPointButton, "ZOMBIE 3"),
+    this.CreateSpawnPointLabel(this.SelectTeam5SpawnPointButton, "ZOMBIE 4")
+  ];
   this.SelectTeam1SpawnPointButton.element.on("mouseenter", function () {
     this.currentUI = this.SelectTeam1SpawnPointButton.name;
   }.bind(this));
@@ -16648,25 +16652,25 @@ SpawnPointManager.prototype.initialize = function () {
     this.currentUI = "";
   }.bind(this));
   this.SelectTeam2SpawnPointButton.element.on("mouseenter", function () {
-    this.currentUI = this.SelectTeam1SpawnPointButton.name;
+    this.currentUI = this.SelectTeam2SpawnPointButton.name;
   }.bind(this));
   this.SelectTeam2SpawnPointButton.element.on("mouseleave", function () {
     this.currentUI = "";
   }.bind(this));
   this.SelectTeam3SpawnPointButton.element.on("mouseenter", function () {
-    this.currentUI = this.SelectTeam1SpawnPointButton.name;
+    this.currentUI = this.SelectTeam3SpawnPointButton.name;
   }.bind(this));
   this.SelectTeam3SpawnPointButton.element.on("mouseleave", function () {
     this.currentUI = "";
   }.bind(this));
   this.SelectTeam4SpawnPointButton.element.on("mouseenter", function () {
-    this.currentUI = this.SelectTeam1SpawnPointButton.name;
+    this.currentUI = this.SelectTeam4SpawnPointButton.name;
   }.bind(this));
   this.SelectTeam4SpawnPointButton.element.on("mouseleave", function () {
     this.currentUI = "";
   }.bind(this));
   this.SelectTeam5SpawnPointButton.element.on("mouseenter", function () {
-    this.currentUI = this.SelectTeam1SpawnPointButton.name;
+    this.currentUI = this.SelectTeam5SpawnPointButton.name;
   }.bind(this));
   this.SelectTeam5SpawnPointButton.element.on("mouseleave", function () {
     this.currentUI = "";
@@ -16675,16 +16679,16 @@ SpawnPointManager.prototype.initialize = function () {
     this.CreateSpawnPoint("Team1");
   }.bind(this));
   this.SelectTeam2SpawnPointButton.button.on("click", function (_argument1521) {
-    this.CreateSpawnPoint("Team2");
+    this.IsZombieMode() ? this.CreateZombieSpawnPoint("Zombie1") : this.CreateSpawnPoint("Team2");
   }.bind(this));
   this.SelectTeam3SpawnPointButton.button.on("click", function (_argument1522) {
-    this.CreateSpawnPoint("Team3");
+    this.IsZombieMode() ? this.CreateZombieSpawnPoint("Zombie2") : this.CreateSpawnPoint("Team3");
   }.bind(this));
   this.SelectTeam4SpawnPointButton.button.on("click", function (_argument1523) {
-    this.CreateSpawnPoint("Team4");
+    this.IsZombieMode() ? this.CreateZombieSpawnPoint("Zombie3") : this.CreateSpawnPoint("Team4");
   }.bind(this));
   this.SelectTeam5SpawnPointButton.button.on("click", function (_argument1524) {
-    this.CreateSpawnPoint("Team5");
+    this.IsZombieMode() ? this.CreateZombieSpawnPoint("Zombie4") : this.CreateSpawnPoint("Team5");
   }.bind(this));
   this.ReInit();
 };
@@ -16692,8 +16696,46 @@ SpawnPointManager.prototype.ReInit = function () {
   this.currentUI = "";
   this.tempCurrentUI = "";
 };
+SpawnPointManager.prototype.CreateSpawnPointLabel = function (_argument1525, _argument1526) {
+  const _value1796 = this.app.assets.filter(_argument1527 => "font" === _argument1527.type)[0],
+    _value1797 = new pc.Entity(_argument1526.replace(/\s+/g, "") + "SpawnLabel");
+  _value1797.addComponent("element", {
+    type: "text",
+    anchor: [0.5, 0.5, 0.5, 0.5],
+    pivot: [0.5, 0.5],
+    width: 42,
+    height: 12,
+    fontAsset: _value1796 && _value1796.id ? _value1796.id : _value1796 || null,
+    fontSize: 7,
+    minFontSize: 6,
+    maxFontSize: 8,
+    autoFitWidth: true,
+    color: new pc.Color(1, 1, 1),
+    outlineColor: new pc.Color(0.08, 0.08, 0.08, 1),
+    outlineThickness: 0.4,
+    alignment: new pc.Vec2(0.5, 0.5),
+    useInput: false,
+    text: _argument1526,
+    layers: _argument1525.element.layers || [pc.LAYERID_UI]
+  });
+  _argument1525.addChild(_value1797);
+  _value1797.setLocalPosition(0, -28, 1);
+  _value1797.enabled = false;
+  return _value1797;
+};
+SpawnPointManager.prototype.IsZombieMode = function () {
+  const _value1798 = this.app.root.children[0].children[0].findByName("MapEditor");
+  return "ZOMBIE" === _value1798.children[0].script.mapSettings.GameMode;
+};
+SpawnPointManager.prototype.CreateZombieSpawnPoint = function (_argument1528) {
+  const _value1799 = this.app.root.children[0].children[0].findByName("MapEditor");
+  _value1799.script.objectManager.CreateZombieSpawn(false, _argument1528);
+  this.CreateSpawnPointSelector.enabled = false;
+};
 SpawnPointManager.prototype.Open = function () {
-  let _value1787 = this.app.root.children[0].children[0].findByName("MapEditor").children[0].script.mapSettings.getGameModeScript(),
+  let _value1795 = this.app.root.children[0].children[0].findByName("MapEditor"),
+    _value1787 = _value1795.children[0].script.mapSettings.getGameModeScript(),
+    _flag45 = this.IsZombieMode(),
     _flag46 = false,
     _flag47 = false,
     _flag48 = false,
@@ -16701,10 +16743,13 @@ SpawnPointManager.prototype.Open = function () {
     _flag50 = false;
   _value1787 && (_value1787.Team1_Name && (_flag46 = true), _value1787.Team2_Name && (_flag47 = true), _value1787.Team3_Name && (_flag48 = true), _value1787.Team4_Name && (_flag49 = true), _value1787.Team5_Name && (_flag50 = true));
   this.SelectTeam1SpawnPointButton.enabled = _flag46;
-  this.SelectTeam2SpawnPointButton.enabled = _flag47;
-  this.SelectTeam3SpawnPointButton.enabled = _flag48;
-  this.SelectTeam4SpawnPointButton.enabled = _flag49;
-  this.SelectTeam5SpawnPointButton.enabled = _flag50;
+  this.SelectTeam2SpawnPointButton.enabled = _flag47 || _flag45;
+  this.SelectTeam3SpawnPointButton.enabled = _flag48 || _flag45;
+  this.SelectTeam4SpawnPointButton.enabled = _flag49 || _flag45;
+  this.SelectTeam5SpawnPointButton.enabled = _flag50 || _flag45;
+  this.SpawnPointLabels.forEach(_argument1529 => {
+    _argument1529.enabled = _flag45;
+  });
 };
 SpawnPointManager.prototype.update = function () {
   "InvisColliderSpawnPoints" !== this.tempCurrentUI || this.currentUI || true === this.CreateSpawnPointSelector.enabled && (this.CreateSpawnPointSelector.enabled = false);
@@ -18054,6 +18099,7 @@ MapSettings.prototype.SetRoundTime = function (_argument1616) {
 MapSettings.prototype.getGameModeScript = function (_argument1617) {
   _argument1617 || (_argument1617 = this.GameMode);
   "COMPETITIVE" === _argument1617 && (_argument1617 = "TEAM DEATHMATCH");
+  "ZOMBIE" === _argument1617 && (_argument1617 = "DEATHMATCH");
   let _value1862 = null,
     _value1863 = this.entity.findByName(_argument1617);
   return _value1863 && ("TEAM DEATHMATCH" === _argument1617 ? (_value1862 = _value1863.script.teamDeathMatch, _value1863.enabled = true) : "DEATHMATCH" === _argument1617 ? (_value1862 = _value1863.script.deathMatch, _value1863.enabled = true) : _value1863.enabled = false), _value1862;
@@ -19119,6 +19165,14 @@ MapSettingsUi.prototype.Publish = function () {
   this.RemoveIllegalSpawnPoints();
   let _value1977 = this.entity.script.mapSettings.getGameModeScript();
   if (!_value1977) return;
+  if ("ZOMBIE" === this.MapSettings.GameMode &&
+      0 === this.Hierarchy.find(_argument1810 => _argument1810.tags.has("ZombieSpawnPoint") && true === _argument1810.enabled).length) {
+    this.MapEditor.script.mapEditorPopupManager.OpenPopup("Error", "Add at least one zombie spawn point.");
+    this.Camera.sound.play("Beep");
+    this.SaveWindow.enabled = false;
+    OnSaveWindow = false;
+    return;
+  }
   let _items75 = [],
     _items76 = [],
     _items77 = [],
@@ -48382,13 +48436,17 @@ window.COMMUNITY_ORIGIN = "";
       if (packet.t === 'room-state') {
         room.ownerId = packet.ownerId;
         room.antiCheatEnabled = packet.antiCheatEnabled;
+        const game = this.listeners.get(E.ROOM_JOIN)?.context;
+        const header = game?.PlayerListUI_temp?.find(item => item.name === 'Top_PlayerListUI');
+        const menu = game?.Menu?.script?.mainMenu;
+        if (menu && header) installRoomAdmin(menu,header);
         return;
       }
       if (packet.t === 'anti-cheat-warning') {
         room.warnings.push({...packet, at:Date.now()});
         if (room.warnings.length > 25) room.warnings.shift();
         const player = room.getUserById(packet.id);
-        const labels = {flying:'flying', speed:'speed hack', godmode:'god mode'};
+        const labels = {flying:'flying', speed:'speed hack', godmode:'god mode', 'fire-rate':'rapid fire'};
         const game = this.listeners.get(E.ROOM_JOIN)?.context;
         game?.AddChatMessage('[color="#ffda08"]ANTI-CHEAT:[/color] ' +
           (player?.name || 'Player') + ' may be using ' + (labels[packet.type] || packet.type) + '.');
@@ -48496,6 +48554,11 @@ window.COMMUNITY_ORIGIN = "";
           this.data = data;
         }
       }
+    }
+  };
+  SmartFoxServer.prototype.SendFireRateShot = function (weapon) {
+    if (this.sfs instanceof Connection && this.sfs.isConnected) {
+      this.sfs.send({t:'fire',data:{weapon}});
     }
   };
   const connectGameServer = SmartFoxServer.prototype.Connect;
@@ -49295,6 +49358,7 @@ window.COMMUNITY_ORIGIN = "";
   const welcomeInterval = 5 * 60 * 1000;
   const welcomeStorageKey = 'communityWelcomeNextAt';
   let welcomeTimer = null;
+  let welcomeStorageWarningShown = false;
   const text = (tag, value, css) => {
     const node = document.createElement(tag);
     if (value) node.textContent = value;
@@ -49552,6 +49616,11 @@ window.COMMUNITY_ORIGIN = "";
   }
 
   function welcome(menu) {
+    const remaining = readWelcomeNextAt() - Date.now();
+    if (remaining > 0) {
+      scheduleWelcome(menu,remaining);
+      return;
+    }
     const ui = show(menu,'Welcome to Combat Online 2 revive');
     if (!ui) {
       scheduleWelcome(menu,1000);
@@ -49595,14 +49664,55 @@ window.COMMUNITY_ORIGIN = "";
   }
 
   function readWelcomeNextAt() {
+    let nextAt = 0;
+    for (const storageName of ['localStorage','sessionStorage']) {
+      try {
+        const value = Number(window[storageName].getItem(welcomeStorageKey));
+        if (Number.isFinite(value)) nextAt = Math.max(nextAt,value);
+      } catch (error) {
+        warnWelcomeStorage(`Could not read the welcome timer from ${storageName}.`,error);
+      }
+    }
     try {
-      const value = Number(localStorage.getItem(welcomeStorageKey));
-      return Number.isFinite(value) ? value : 0;
-    } catch { return 0; }
+      const prefix = `${welcomeStorageKey}=`;
+      const cookie = document.cookie.split(';').map(value => value.trim())
+        .find(value => value.startsWith(prefix));
+      if (cookie) {
+        const value = Number(cookie.slice(prefix.length));
+        if (Number.isFinite(value)) nextAt = Math.max(nextAt,value);
+      }
+    } catch (error) {
+      warnWelcomeStorage('Could not read the welcome timer cookie.',error);
+    }
+    return nextAt;
   }
 
   function saveWelcomeNextAt(value) {
-    try { localStorage.setItem(welcomeStorageKey,String(value)); } catch {}
+    let saved = false;
+    const storedValue = String(value);
+    for (const storageName of ['localStorage','sessionStorage']) {
+      try {
+        window[storageName].setItem(welcomeStorageKey,storedValue);
+        saved = true;
+      } catch (error) {
+        warnWelcomeStorage(`Could not save the welcome timer to ${storageName}.`,error);
+      }
+    }
+    try {
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${welcomeStorageKey}=${storedValue}; Max-Age=${Math.ceil(welcomeInterval / 1000)}; Path=/; SameSite=Lax${secure}`;
+      saved = document.cookie.split(';').some(value =>
+        value.trim().startsWith(`${welcomeStorageKey}=${storedValue}`)) || saved;
+    } catch (error) {
+      warnWelcomeStorage('Could not save the welcome timer cookie.',error);
+    }
+    if (!saved) console.error('Could not persist the welcome popup interval in browser storage.');
+  }
+
+  function warnWelcomeStorage(message, error) {
+    if (welcomeStorageWarningShown) return;
+    welcomeStorageWarningShown = true;
+    console.warn(message,error);
   }
 
   function moderation(menu) {
@@ -49650,7 +49760,7 @@ window.COMMUNITY_ORIGIN = "";
       warnings.replaceChildren();
       const recent = currentRoom?.warnings.slice(-8).reverse() || [];
       if (!recent.length) warnings.append(text('li',tr('Sin avisos todavía.','No alerts yet.')));
-      const kinds = {flying:'flying', speed:'speed hack', godmode:'god mode'};
+      const kinds = {flying:'flying', speed:'speed hack', godmode:'god mode', 'fire-rate':'rapid fire'};
       for (const warning of recent) {
         const player = currentRoom.getUserById(warning.id);
         const kind = kinds[warning.type] || warning.type;
@@ -49688,8 +49798,18 @@ window.COMMUNITY_ORIGIN = "";
     const template = header?.findByName('Top_PlayerListUI_OptionsBtn');
     const leave = header?.findByName('Top_PlayerListUI_LeaveRoomBtn');
     const iconAsset = menu?.app?.assets.find('Settings.png','texture');
-    if (!header || !template?.button || !template.element || !leave?.element ||
-        header.findByName('CommunityRoomAdminButton')) return;
+    if (!header) return;
+    const canModerate = () => {
+      const connection = menu?.SmartFoxServer?.sfs;
+      const room = connection?.lastJoinedRoom;
+      return Boolean(room && connection?.mySelf && room.ownerId === connection.mySelf.id);
+    };
+    const existing = header.findByName('CommunityRoomAdminButton');
+    if (existing) {
+      existing.enabled = canModerate();
+      return;
+    }
+    if (!template?.button || !template.element || !leave?.element) return;
     if (!iconAsset?.resource) {
       console.error('Room admin settings icon asset is not loaded.');
       return;
@@ -49750,7 +49870,9 @@ window.COMMUNITY_ORIGIN = "";
     icon.setLocalPosition(0,0,1);
     controls.addChild(icon);
     controls.button.off('click');
-    controls.button.on('click',() => moderation(menu));
+    controls.button.on('click',() => {
+      if (canModerate()) moderation(menu);
+    });
     if (background?.element) {
       const adminBackground = background.clone();
       adminBackground.name = 'CommunityRoomAdminBackground';
@@ -49759,7 +49881,7 @@ window.COMMUNITY_ORIGIN = "";
       header.addChild(adminBackground);
     }
     header.addChild(controls);
-    controls.enabled = true;
+    controls.enabled = canModerate();
   }
 
   const loadPlayerList = SmartFoxServer.prototype.LoadPlayerList;

@@ -24,6 +24,20 @@
  }
  history.replaceState(null,'',location.pathname+location.search)
  const host=!guest
+ let roomBanIdentity=''
+ if(guest){
+  const storageKey='co2-room-ban-identity-'+key.toLowerCase()
+  try{
+   const saved=window.localStorage.getItem(storageKey)
+   if(/^[a-f0-9]{32}$/i.test(saved||''))roomBanIdentity=saved.toLowerCase()
+  }catch(error){console.warn('Could not read the room ban identity',error.message)}
+  if(!roomBanIdentity){
+   roomBanIdentity=[...crypto.getRandomValues(new Uint8Array(16))]
+    .map(value=>value.toString(16).padStart(2,'0')).join('')
+   try{window.localStorage.setItem(storageKey,roomBanIdentity)}
+   catch(error){console.warn('Could not persist the room ban identity',error.message)}
+  }
+ }
  const autoRoom=params.get('room')
  if(guest&&/^[1-9]\d{0,11}$/.test(autoRoom||''))window.communityP2PRoomId=autoRoom
  const links=new Map(),pendingJoins=new Map()
@@ -120,7 +134,18 @@
   if(host){
    if(raw==='close')closePublishedRoom()
    worker.postMessage({id:0,raw})
-  }else sendChannel(links.get(0)?.channel,raw)
+  }else{
+   if(roomBanIdentity&&typeof raw==='string'&&raw[0]==='{'){
+    try{
+     const packet=JSON.parse(raw)
+     if(packet.t==='hello'&&!packet.banIdentity){
+      packet.banIdentity=roomBanIdentity
+      raw=JSON.stringify(packet)
+     }
+    }catch(error){console.warn('Could not attach the room ban identity',error.message)}
+   }
+   sendChannel(links.get(0)?.channel,raw)
+  }
  }
  async function handleDirectoryMessage({id,type,value}){
   if(!host||type!=='invite'||value?.kind!=='join-request')return

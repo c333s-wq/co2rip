@@ -74,27 +74,49 @@ test('browser worker registers official maps without exposing placeholder rooms'
   assert.equal(joined.antiCheatEnabled, true);
   assert.equal(joined.objects[0].name, 'Spawn');
 
-  context.onmessage({data: {id: 2, raw: 'open'}});
-  context.onmessage({data: {id: 2, raw: JSON.stringify({t:'hello', name:'Guest'})}});
-  context.onmessage({data: {id: 2, raw: JSON.stringify({t:'join', id:joined.room.id})}});
+  const guestPeerId = '2'.repeat(64);
+  context.onmessage({data: {id: guestPeerId, raw: 'open'}});
+  const banIdentity = 'b'.repeat(32);
+  context.onmessage({data: {id: guestPeerId, raw: JSON.stringify({t:'hello', name:'Guest', banIdentity})}});
+  context.onmessage({data: {id: guestPeerId, raw: JSON.stringify({t:'join', id:joined.room.id})}});
   context.onmessage({data: {id: 1, raw: JSON.stringify({
     t:'action', cmd:'moderate', data:{command:'antiCheat', enabled:false}
   })}});
-  const updated = packets.filter(packet => packet.id === 2)
+  const updated = packets.filter(packet => packet.id === guestPeerId)
     .map(packet => typeof packet.raw === 'string' ? JSON.parse(packet.raw) : null)
     .find(packet => packet && packet.t === 'room-state');
   assert.deepEqual(updated, {t:'room-state', ownerId:1, antiCheatEnabled:false});
 
   const send = (id, packet) => context.onmessage({data:{id,raw:JSON.stringify(packet)}});
+  send(1, {t:'action', cmd:'moderate', data:{command:'antiCheat', enabled:true}});
   send(1, {t:'vars', data:{TeamName:'DM'}});
-  send(2, {t:'vars', data:{TeamName:'DM'}});
+  send(guestPeerId, {t:'vars', data:{TeamName:'DM'}});
   send(1, {t:'vars', data:{Position:[0,0,0], CurrentWeapon:'Barrett M95'}});
-  send(2, {t:'vars', data:{Position:[4,0,8], CurrentWeapon:'M1911'}});
+  send(guestPeerId, {t:'vars', data:{Position:[4,0,8], CurrentWeapon:'M1911'}});
+  send(1, {t:'vars', data:{CurrentWeapon:'M64'}});
+  send(1, {t:'fire', data:{weapon:'M64'}});
+  send(1, {t:'fire', data:{weapon:'M64'}});
+  const rapidFireWarning = packets.filter(packet => packet.id === 1)
+    .map(packet => typeof packet.raw === 'string' ? JSON.parse(packet.raw) : null)
+    .find(packet => packet && packet.t === 'anti-cheat-warning' && packet.type === 'fire-rate');
+  assert.ok(rapidFireWarning);
+  send(1, {t:'vars', data:{CurrentWeapon:'Barrett M95'}});
   send(1, {t:'action', cmd:'DoDamage', data:{targetid:2, weaponname:'Barrett M95'}});
-  const dropped = packets.filter(packet => packet.id === 2)
+  const dropped = packets.filter(packet => packet.id === guestPeerId)
     .map(packet => typeof packet.raw === 'string' ? JSON.parse(packet.raw) : null)
     .find(packet => packet && packet.t === 'event' && packet.cmd === 'SpawnPickup');
   assert.deepEqual(dropped.data, {weaponname:'M1911', pos:[4,0,8]});
+
+  send(1, {t:'action', cmd:'moderate', data:{command:'ban', targetId:2}});
+  context.onmessage({data:{id:guestPeerId,raw:'close'}});
+  const returningPeerId = '3'.repeat(64);
+  context.onmessage({data:{id:returningPeerId,raw:'open'}});
+  send(returningPeerId, {t:'hello', name:'Renamed', banIdentity});
+  send(returningPeerId, {t:'join', id:joined.room.id});
+  const denied = packets.filter(packet => packet.id === returningPeerId)
+    .map(packet => typeof packet.raw === 'string' ? JSON.parse(packet.raw) : null)
+    .find(packet => packet && packet.t === 'failed');
+  assert.equal(denied.reason, 'Banned from this room');
 });
 
 test('invalid guest invites return to the public-room host lobby', () => {
@@ -146,8 +168,13 @@ test('P2P transport fragments and reassembles oversized room packets', async () 
     pathname:'/versions/v1.985c/',
     replace() {}
   };
+  const storedValues = new Map();
   const window = {
     addEventListener() {},
+    localStorage: {
+      getItem: key => storedValues.get(key) || null,
+      setItem: (key, value) => storedValues.set(key, value)
+    },
     nostrSignal(_topic, _host, callback) {
       callbacks.push(callback);
       return {send() {}, close() {}, pubkey:'a'.repeat(64)};
@@ -176,6 +203,13 @@ test('P2P transport fragments and reassembles oversized room packets', async () 
   assert.ok(channel.sent.every(frame => Buffer.byteLength(frame, 'utf8') <= 16384));
   for (const frame of channel.sent) channel.onmessage({data:frame});
   assert.deepEqual(received, [message]);
+
+  channel.sent = [];
+  socket.send(JSON.stringify({t:'hello', name:'Guest'}));
+  assert.equal(channel.sent.length, 1);
+  const hello = JSON.parse(channel.sent[0]);
+  assert.match(hello.banIdentity, /^[a-f0-9]{32}$/);
+  assert.equal(storedValues.get('co2-room-ban-identity-0123456789abcdef0123456789abcdef'), hello.banIdentity);
 });
 
 test('room owner can toggle anti-cheat, receive alerts, and ban players', () => {
@@ -190,11 +224,13 @@ test('room owner can toggle anti-cheat, receive alerts, and ban players', () => 
   });
   const ownerPackets = [], targetPackets = [];
   const owner = arena.connect(packet => ownerPackets.push(packet));
-  const target = arena.connect(packet => targetPackets.push(packet));
+  const banIdentity = 'a'.repeat(32);
+  const target = arena.connect(packet => targetPackets.push(packet), 10002,
+    {identity:'initial-signal-key', allowClientIdentity:true});
   arena.receive(owner, {t:'hello', name:'Host'}, 10000);
   arena.receive(owner, {t:'create', map:'moderation-test'}, 10001);
   const roomId = ownerPackets.find(packet => packet.t === 'joined').room.id;
-  arena.receive(target, {t:'hello', name:'Player'}, 10002);
+  arena.receive(target, {t:'hello', name:'Player', banIdentity}, 10002);
   arena.receive(target, {t:'join', id:roomId}, 10003);
 
   assert.equal(ownerPackets.find(packet => packet.t === 'joined').ownerId, owner.user.id);
@@ -210,14 +246,27 @@ test('room owner can toggle anti-cheat, receive alerts, and ban players', () => 
   arena.receive(target, {t:'vars', data:{Health:200}}, 20000);
   assert.equal(ownerPackets.some(packet => packet.t === 'anti-cheat-warning' && packet.type === 'godmode'), true);
 
-  arena.receive(owner, {t:'action', cmd:'moderate', data:{command:'ban', targetId:target.user.id}}, 20001);
+  Object.assign(owner.user.vars, {TeamName:'DM', CurrentWeapon:'M64', Position:[0,0,0], Health:200});
+  Object.assign(target.user.vars, {TeamName:'DM', CurrentWeapon:'M1911', Position:[2,0,0], Health:200});
+  arena.receive(owner, {t:'fire', data:{weapon:'M64'}}, 20010);
+  arena.receive(owner, {t:'fire', data:{weapon:'M64'}}, 20060);
+  assert.equal(ownerPackets.some(packet => packet.t === 'anti-cheat-warning' && packet.type === 'fire-rate'), true);
+  arena.receive(owner, {t:'action', cmd:'DoDamage', data:{targetid:target.user.id, weaponname:'M64'}}, 20100);
+  arena.receive(owner, {t:'action', cmd:'DoDamage', data:{targetid:target.user.id, weaponname:'M64'}}, 20150);
+  assert.equal(target.user.vars.Health, 182);
+  arena.receive(target, {t:'fx', data:{cmd:'SingleShot'}}, 20200);
+  arena.receive(target, {t:'fx', data:{cmd:'SingleShot'}}, 20240);
+  assert.equal(ownerPackets.filter(packet => packet.t === 'fx' && packet.data.cmd === 'SingleShot').length, 1);
+
+  arena.receive(owner, {t:'action', cmd:'moderate', data:{command:'ban', targetId:target.user.id}}, 20250);
   assert.equal(targetPackets.some(packet => packet.t === 'removed' && packet.reason === 'ban'), true);
   assert.equal(owner.room.members.has(target.user.id), false);
 
   arena.disconnect(target);
-  const returning = arena.connect(() => {});
-  arena.receive(returning, {t:'hello', name:'Player'}, 20002);
-  arena.receive(returning, {t:'join', id:roomId}, 20003);
+  const returning = arena.connect(() => {}, 20251,
+    {identity:'new-signal-key', allowClientIdentity:true});
+  arena.receive(returning, {t:'hello', name:'Renamed', banIdentity}, 20252);
+  arena.receive(returning, {t:'join', id:roomId}, 20253);
   assert.equal(returning.room, null);
 });
 
@@ -285,4 +334,63 @@ test('ranking requests use the official Nadgames endpoint', async t => {
   assert.equal(await response.text(), '100|1|avatar|Nadgames|10|2|EU/');
   assert.equal(upstream.options.path, '/content/_PHP/Ranking.php');
   assert.equal(upstream.body, 'mode=GLOBAL&value=&offset=7');
+});
+
+test('map saves proxy the full map payload to Nadgames', async t => {
+  if (process.env.OFFICIAL_API === '0') return t.skip('Official API forwarding is disabled');
+  const originalRequest = https.request;
+  let upstream;
+  https.request = (options, callback) => {
+    upstream = {options};
+    const request = new EventEmitter();
+    request.end = body => {
+      upstream.body = body;
+      const response = new EventEmitter();
+      response.statusCode = 200;
+      response.setEncoding = () => {};
+      callback(response);
+      queueMicrotask(() => {
+        response.emit('data', 'Saved|12345');
+        response.emit('end');
+      });
+    };
+    request.destroy = error => request.emit('error', error);
+    return request;
+  };
+  const app = createServer();
+  await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    https.request = originalRequest;
+    await app.close();
+  });
+
+  const objects = Array.from({length: 400}, (_, index) => ({name: 'Object' + index, script: 'x'.repeat(30)}));
+  const form = new URLSearchParams({
+    user: 'map-owner',
+    password: 'private-test-password',
+    id: '0',
+    MapName: 'Proxy test map',
+    GameMode: 'ZOMBIE',
+    MapSettings: JSON.stringify({MapName: 'Proxy test map', GameMode: 'ZOMBIE'}),
+    MapObjects: JSON.stringify(objects),
+    ObjectsCount: String(objects.length),
+    hash: 'test-hash'
+  });
+  assert.ok(Buffer.byteLength(form.toString()) > 8192);
+
+  const response = await fetch('http://127.0.0.1:' + app.server.address().port + '/content/_PHP/SaveMap.php', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: form
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), 'Saved|12345');
+  assert.equal(upstream.options.host, 'combatonline2.com');
+  assert.equal(upstream.options.path, '/content/_PHP/SaveMap.php');
+  const forwarded = new URLSearchParams(upstream.body);
+  assert.equal(forwarded.get('user'), 'map-owner');
+  assert.equal(forwarded.get('password'), 'private-test-password');
+  assert.equal(forwarded.get('GameMode'), 'ZOMBIE');
+  assert.deepEqual(JSON.parse(forwarded.get('MapObjects')), objects);
 });

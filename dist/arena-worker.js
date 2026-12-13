@@ -112,6 +112,7 @@ class Room {
     peer.room = this;
     peer.violationCounts = new Map();
     peer.violationTimes = new Map();
+    peer.fireTimes = new Map();
     peer.flight = null;
     peer.user.vars = {...stats(), TeamName: 'Spectator', Ping: 0, XP: 0, PP: 0, ZP: 0, SP: 0,
       SkinID: 1, CharacterModelId: 0, Country: '', Avatar: '', PlayerColor: 'White'};
@@ -219,6 +220,20 @@ class Room {
     });
   }
 
+  trackFireRate(peer, now) {
+    const weapon = peer.user.vars.CurrentWeapon;
+    const rule = rules[weapon];
+    if (!rule || !Number.isFinite(rule.interval) || rule.interval <= 0) return true;
+    const minimumInterval = Math.max(35, Math.floor(rule.interval * 0.75));
+    const previousShot = peer.fireTimes.get(weapon);
+    if (previousShot !== undefined && now - previousShot < minimumInterval) {
+      this.reportViolation(peer, 'fire-rate', now);
+      return false;
+    }
+    peer.fireTimes.set(weapon, now);
+    return true;
+  }
+
   trackFlight(peer, previous, position, now) {
     if (peer.vehicle || peer.user.vars.TeamName === 'Spectator' || peer.user.vars.Health <= 0) {
       peer.flight = null;
@@ -247,7 +262,10 @@ class Room {
     if (!['kick', 'ban'].includes(command) || !Number.isSafeInteger(data.targetId)) return;
     const target = this.members.get(data.targetId);
     if (!target || target === peer) return;
-    if (command === 'ban') this.bans.add(target.user.name.toLowerCase());
+    if (command === 'ban') {
+      this.bans.add('name:' + target.user.name.toLowerCase());
+      for (const identity of target.identities) this.bans.add(identity);
+    }
     target.send({t:'removed', reason:command});
     this.leave(target);
   }
@@ -313,11 +331,15 @@ class Room {
       amount = hit.damage;
     } else {
       if (!label(hit.weaponname) || !Object.hasOwn(rules, hit.weaponname) || from.Health <= 100 ||
-          !from.Position || !to.Position || now < peer.nextHit) return;
+          !from.Position || !to.Position) return;
       const rule = rules[hit.weaponname];
       const delayed = rule.type === 'rpg' || rule.type === 'grenade';
       if (!delayed && from.CurrentWeapon !== hit.weaponname) return;
       if (rule.type === 'melee' && distance(from, to) > 5) return;
+      if (now < peer.nextHit) {
+        this.reportViolation(peer, 'fire-rate', now);
+        return;
+      }
       amount = rule.value * (hit.ishead === true ? 2 : 1);
       if (rule.type === 'shotgun' && Number.isInteger(hit.weapondamage)) {
         amount = Math.max(rule.value, Math.min(hit.weapondamage, rule.value * rule.count));
@@ -382,6 +404,7 @@ class Room {
       }
       case 'fx': {
         if (!isObject(data) || peer.user.vars.TeamName === 'Spectator' || !peer.user.vars.Health) return;
+        if (data.cmd === 'SingleShot' && !this.trackFireRate(peer, now)) return;
         const fx = visualEffect(data);
         if (!fx) return;
         const update = {t, id: peer.user.id, data: fx};
@@ -391,6 +414,12 @@ class Room {
         } else this.broadcast(update, peer);
         break;
       }
+      case 'fire':
+        if (!isObject(data) || typeof data.weapon !== 'string' ||
+            !Object.hasOwn(rules, data.weapon) || rules[data.weapon].type !== 'machine_gun' ||
+            data.weapon !== peer.user.vars.CurrentWeapon ||
+            peer.user.vars.TeamName === 'Spectator' || !peer.user.vars.Health) return;
+        return this.trackFireRate(peer, now);
       case 'action':
         if (!isObject(data)) return;
         if (packet.cmd === 'moderate') return this.moderate(peer, data.command, data);
@@ -498,8 +527,11 @@ class Arena {
     return {rooms:this.rooms.size, players:this.players, standings};
   }
 
-  connect(send, now = Date.now()) {
-    const peer = {send, room: null, user: null, joinedAt: now, nextHit: 0, nextChat: 0, nextTeam: 0, lastPositionAt: 0, reviveAt: 0};
+  connect(send, now = Date.now(), {identity = null, allowClientIdentity = false} = {}) {
+    const identities = new Set();
+    if (typeof identity === 'string' && identity) identities.add('transport:' + identity.toLowerCase());
+    const peer = {send, room: null, user: null, joinedAt: now, nextHit: 0, nextChat: 0, nextTeam: 0,
+      lastPositionAt: 0, reviveAt: 0, identities, allowClientIdentity};
     this.peers.add(peer);
     return peer;
   }
@@ -516,6 +548,10 @@ class Arena {
     if (!this.peers.has(peer) || !isObject(packet)) return;
     if (!peer.user) {
       if (packet.t !== 'hello') return;
+      if (peer.allowClientIdentity && typeof packet.banIdentity === 'string' &&
+          /^[a-f0-9]{32}$/i.test(packet.banIdentity)) {
+        peer.identities.add('room-client:' + packet.banIdentity.toLowerCase());
+      }
       const id = this.nextId++;
       let name = typeof packet.name === 'string' ? packet.name.trim() : '';
       if (!/^[\p{L}\d_-]{2,16}$/u.test(name) || name in Object.prototype || /^(guest|admin|moderator|nadgames|server|system)/i.test(name)
@@ -545,7 +581,8 @@ class Arena {
       room = this.rooms.get(packet.id);
       if (!room) return fail('Room unavailable');
       if (room.password !== pass) return fail('Wrong password');
-      if (room.bans.has(peer.user.name.toLowerCase())) return fail('Banned from this room');
+      if (room.bans.has('name:' + peer.user.name.toLowerCase()) ||
+          [...peer.identities].some(identity => room.bans.has(identity))) return fail('Banned from this room');
       if (room.members.size >= room.map.capacity) return fail('Room is full');
     } else return;
     room.join(peer, now);

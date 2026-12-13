@@ -32,6 +32,8 @@ const OFFICIAL_HOST = 'combatonline2.com';
 // Activado salvo OFFICIAL_API=0. Así el catálogo y el login son los oficiales.
 const officialFirst = process.env.OFFICIAL_API !== '0';
 const OFFICIAL_TIMEOUT_MS = 8000;
+const OFFICIAL_SAVE_TIMEOUT_MS = 30000;
+const MAX_MAP_UPLOAD_BYTES = 8 * 1024 * 1024;
 // Si el servidor oficial no responde, se evita reintentarlo durante un minuto
 // para que el menú no espere en cada petición.
 let officialDownUntil = 0;
@@ -44,7 +46,7 @@ function officialAvailable() {
 const OFFICIAL_ADDRESSES = ['188.114.96.1', '188.114.97.1', null];
 let officialAddress = OFFICIAL_ADDRESSES[0];
 
-function requestOfficial(route, fields, address) {
+function requestOfficial(route, fields, address, timeoutMs = OFFICIAL_TIMEOUT_MS) {
   return new Promise((resolve, reject) => {
     const body = new URLSearchParams(fields).toString();
     const options = {
@@ -62,7 +64,7 @@ function requestOfficial(route, fields, address) {
       opts && opts.all ? callback(null, [{address, family: 4}]) : callback(null, address, 4);
     const timer = setTimeout(() => {
       request.destroy(new Error('official timeout'));
-    }, OFFICIAL_TIMEOUT_MS);
+    }, timeoutMs);
     const request = https.request(options, response => {
       let text = '';
       response.setEncoding('utf8');
@@ -111,12 +113,15 @@ function requestOfficialBinary(pathname, address) {
 }
 
 // Prueba primero el destino que funcionó la última vez.
-async function officialText(route, fields) {
+async function officialText(route, fields, timeoutMs = OFFICIAL_TIMEOUT_MS) {
   const order = [officialAddress, ...OFFICIAL_ADDRESSES.filter(address => address !== officialAddress)];
+  const deadline = Date.now() + timeoutMs;
   let lastError;
   for (const address of order) {
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) break;
     try {
-      const text = await requestOfficial(route, fields, address);
+      const text = await requestOfficial(route, fields, address, remainingMs);
       officialAddress = address;
       return text;
     } catch (error) {
@@ -147,13 +152,13 @@ function respond(res, status, value, type = plain) {
   res.writeHead(status, {'Content-Type': type, 'Cache-Control': 'no-store'}).end(value);
 }
 
-async function params(req, url) {
+async function params(req, url, maxBytes = 8192) {
   if (req.method !== 'POST') return Object.fromEntries(url.searchParams);
   let length = 0;
   const chunks = [];
   for await (const chunk of req) {
     length += chunk.length;
-    if (length > 8192) throw new RangeError('Request too large');
+    if (length > maxBytes) throw new RangeError('Request too large');
     chunks.push(chunk);
   }
   const body = Buffer.concat(chunks).toString('utf8');
@@ -234,6 +239,37 @@ function api(arena, method, route, fields, res) {
           return respond(res, 502, 'Official login unavailable. Try again later.');
         }
         return respond(res, 404, 'This service is unavailable on the community server.');
+      })();
+    }
+    case 'SaveMap.php': {
+      if (method !== 'POST') return respond(res, 405, '');
+      const required = ['user', 'password', 'id', 'MapName', 'GameMode', 'MapSettings', 'MapObjects', 'ObjectsCount', 'hash'];
+      if (required.some(key => typeof fields[key] !== 'string' && typeof fields[key] !== 'number')) {
+        return respond(res, 400, 'Invalid map data.');
+      }
+      let settings, objects;
+      try {
+        settings = JSON.parse(fields.MapSettings);
+        objects = JSON.parse(fields.MapObjects);
+      } catch {
+        return respond(res, 400, 'Invalid map data.');
+      }
+      if (!settings || typeof settings !== 'object' || Array.isArray(settings) || !Array.isArray(objects) ||
+          !Number.isInteger(Number(fields.ObjectsCount)) || Number(fields.ObjectsCount) !== objects.length ||
+          !String(fields.MapName).trim() || !String(fields.GameMode).trim()) {
+        return respond(res, 400, 'Invalid map data.');
+      }
+      if (!officialAvailable()) return respond(res, 503, 'Official map saving unavailable.');
+      const forwarded = Object.fromEntries(required.map(key => [key, String(fields[key])]));
+      if (typeof fields.cg_token === 'string') forwarded.cg_token = fields.cg_token;
+      return (async () => {
+        try {
+          const text = await officialText('SaveMap.php', forwarded, OFFICIAL_SAVE_TIMEOUT_MS);
+          return respond(res, 200, text);
+        } catch (error) {
+          console.error('Official map save failed', error.message);
+          return respond(res, 502, 'Official map saving unavailable. Try again later.');
+        }
       })();
     }
     case 'GetParkourRecords.php':
@@ -317,7 +353,7 @@ async function request(arena, req, res, clientOrigin) {
     if (!['GET','HEAD','POST'].includes(req.method)) return respond(res, 405, '');
     let fields;
     try {
-      fields = await params(req, url);
+      fields = await params(req, url, pathname.endsWith('/SaveMap.php') ? MAX_MAP_UPLOAD_BYTES : 8192);
     } catch (error) {
       return respond(res, error instanceof RangeError ? 413 : 400, 'Invalid request');
     }
