@@ -21,22 +21,6 @@
     text-shadow: 0 1px 3px #000;
 }
 
-.community-room-controls {
-    display: none;
-    position: fixed;
-    top: max(12px, env(safe-area-inset-top));
-    right: max(12px, env(safe-area-inset-right));
-    z-index: 2147483647;
-    border: 1px solid #6c777c;
-    background: #23292c;
-    color: #f4f6f7;
-    padding: 10px 14px;
-    font: 400 15px/1.2 Freeman, "Arial Narrow", sans-serif;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-}
-.community-room-controls:hover { border-color: #ffda08; color: #ffda08 }
-
 #community-dialog {
     --gold: #ffda08;
     --steel: #30373b;

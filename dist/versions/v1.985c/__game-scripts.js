@@ -49292,6 +49292,8 @@ window.COMMUNITY_ORIGIN = "";
   checkLocalServer().catch(() => { /* Sin otro servidor local, continúa en este puerto. */ });
 
   const tr = (_spanish, english) => english;
+  const welcomeInterval = 5 * 60 * 1000;
+  const welcomeStorageKey = 'communityWelcomeNextAt';
   let welcomeTimer = null;
   const text = (tag, value, css) => {
     const node = document.createElement(tag);
@@ -49555,7 +49557,11 @@ window.COMMUNITY_ORIGIN = "";
       scheduleWelcome(menu,1000);
       return;
     }
-    ui.dialog.addEventListener('close',() => scheduleWelcome(menu,5 * 60 * 1000),{once:true});
+    saveWelcomeNextAt(Date.now() + welcomeInterval);
+    ui.dialog.addEventListener('close',() => {
+      saveWelcomeNextAt(Date.now() + welcomeInterval);
+      scheduleWelcome(menu,welcomeInterval);
+    },{once:true});
     const message = text('p',
       "Thanks for playing! This is a revival of the original Combat Online 2. If you find any bugs, we'd really appreciate it if you reported them in our Discord server. You will also find the latest news, updates and suggest changes or ideas there. Enjoy the game!",
       'co-hint');
@@ -49572,6 +49578,11 @@ window.COMMUNITY_ORIGIN = "";
   function scheduleWelcome(menu,delay) {
     clearTimeout(welcomeTimer);
     welcomeTimer = setTimeout(() => {
+      const remaining = readWelcomeNextAt() - Date.now();
+      if (remaining > 0) {
+        scheduleWelcome(menu,remaining);
+        return;
+      }
       const root = menu.MainMenuRoot;
       const inMenu = Boolean(root &&
         (typeof root.enabledInHierarchy === 'boolean' ? root.enabledInHierarchy : root.enabled));
@@ -49583,8 +49594,19 @@ window.COMMUNITY_ORIGIN = "";
     },delay);
   }
 
+  function readWelcomeNextAt() {
+    try {
+      const value = Number(localStorage.getItem(welcomeStorageKey));
+      return Number.isFinite(value) ? value : 0;
+    } catch { return 0; }
+  }
+
+  function saveWelcomeNextAt(value) {
+    try { localStorage.setItem(welcomeStorageKey,String(value)); } catch {}
+  }
+
   function moderation(menu) {
-    const ui = show(menu,tr('Controles de la sala','Room controls'));
+    const ui = show(menu,tr('Administración de la sala','Room administration'));
     if (!ui) return;
     const {dialog,body} = ui;
     const state = text('p','','co-hint');
@@ -49661,6 +49683,46 @@ window.COMMUNITY_ORIGIN = "";
     button.button.off('click');
     button.button.on('click',callback);
   }
+
+  function installRoomAdmin(menu, header) {
+    const template = header?.findByName('Top_PlayerListUI_OptionsBtn');
+    if (!header || !template?.button || !template.element ||
+        header.findByName('CommunityRoomAdminButton')) return;
+
+    const controls = template.clone();
+    controls.name = 'CommunityRoomAdminButton';
+    const position = template.getLocalPosition();
+    controls.setLocalPosition(position.x + template.element.width + 15,position.y,position.z);
+    const label = controls.children.find(child => child.element?.type === 'text');
+    if (label?.element) label.element.text = '\u2699 ROOM ADMIN';
+    controls.button.off('click');
+    controls.button.on('click',() => moderation(menu));
+    header.addChild(controls);
+    controls.enabled = true;
+  }
+
+  const loadPlayerList = SmartFoxServer.prototype.LoadPlayerList;
+  SmartFoxServer.prototype.LoadPlayerList = function (...args) {
+    const result = loadPlayerList.apply(this,args);
+    if (this.GameController?.PauseUI?.enabled) {
+      const menu = this.Menu?.script?.mainMenu;
+      const header = this.PlayerListUI_temp?.find(item => item.name === 'Top_PlayerListUI');
+      if (menu) installRoomAdmin(menu,header);
+    }
+    return result;
+  };
+
+  const pauseGame = GameController.prototype.Pause;
+  GameController.prototype.Pause = function (...args) {
+    const result = pauseGame.apply(this,args);
+    if (args[0]) {
+      const menu = this.Menu?.script?.mainMenu;
+      const header = this.SmartFoxServer?.PlayerListUI_temp?.find(item => item.name === 'Top_PlayerListUI');
+      if (menu) installRoomAdmin(menu,header);
+    }
+    return result;
+  };
+
   function installCredit(menu) {
     let credit = document.getElementById('community-credit');
     if (!credit) {
@@ -49684,15 +49746,6 @@ window.COMMUNITY_ORIGIN = "";
     ];
     const isActive = entity => Boolean(entity &&
       (typeof entity.enabledInHierarchy === 'boolean' ? entity.enabledInHierarchy : entity.enabled));
-    let controls = document.getElementById('community-room-controls');
-    if (!controls) {
-      controls = text('button','ROOM ADMIN','community-room-controls');
-      controls.id = 'community-room-controls';
-      controls.type = 'button';
-      controls.setAttribute('aria-label','Open room administration and anti-cheat controls');
-      controls.addEventListener('click',() => moderation(menu));
-      document.body.append(controls);
-    }
     let wasVisible = false;
     const update = () => {
       const visible = isActive(pause) || loadingScreens.some(isActive);
@@ -49700,7 +49753,6 @@ window.COMMUNITY_ORIGIN = "";
         wasVisible = visible;
         credit.style.display = visible ? 'block' : 'none';
       }
-      controls.style.display = isActive(pause) ? 'block' : 'none';
     };
     menu.app.on('postupdate',update);
     menu.app.once('destroy',() => menu.app.off('postupdate',update));
@@ -49717,7 +49769,7 @@ window.COMMUNITY_ORIGIN = "";
       install(menu.Mods.ModsBtn,'SKINS',() => profile(menu,true));
       install(menu.Region.ServersBtn,'ONLINE',() => status(menu,false));
       install(menu.PrivacyPolicy,'PRIVACY',() => info(menu));
-      welcome(menu);
+      scheduleWelcome(menu,Math.max(0,readWelcomeNextAt() - Date.now()));
     },0);
   };
 })();
