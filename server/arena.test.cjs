@@ -70,7 +70,37 @@ test('browser worker registers official maps without exposing placeholder rooms'
     .find(packet => packet && packet.t === 'joined');
   assert.ok(joined);
   assert.equal(joined.room.name.split('|')[5], '470');
+  assert.equal(joined.ownerId, 1);
+  assert.equal(joined.antiCheatEnabled, true);
   assert.equal(joined.objects[0].name, 'Spawn');
+
+  context.onmessage({data: {id: 2, raw: 'open'}});
+  context.onmessage({data: {id: 2, raw: JSON.stringify({t:'hello', name:'Guest'})}});
+  context.onmessage({data: {id: 2, raw: JSON.stringify({t:'join', id:joined.room.id})}});
+  context.onmessage({data: {id: 1, raw: JSON.stringify({
+    t:'action', cmd:'moderate', data:{command:'antiCheat', enabled:false}
+  })}});
+  const updated = packets.filter(packet => packet.id === 2)
+    .map(packet => typeof packet.raw === 'string' ? JSON.parse(packet.raw) : null)
+    .find(packet => packet && packet.t === 'room-state');
+  assert.deepEqual(updated, {t:'room-state', ownerId:1, antiCheatEnabled:false});
+});
+
+test('invalid guest invites return to the public-room host lobby', () => {
+  const redirected = [];
+  const location = {
+    search:'?role=guest',
+    hash:'',
+    origin:'https://example.test',
+    pathname:'/versions/v1.985c/',
+    replace:url => redirected.push(url)
+  };
+  const window = {};
+  const source = fs.readFileSync(path.join(__dirname, '../dist/p2p.js'), 'utf8');
+  vm.runInNewContext(source, {window, location, URL, URLSearchParams});
+  assert.equal(typeof window.joinPublicP2PRoom, 'function');
+  assert.equal(redirected.length, 1);
+  assert.match(redirected[0], /role=host/);
 });
 
 test('room owner can toggle anti-cheat, receive alerts, and ban players', () => {
