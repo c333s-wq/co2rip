@@ -49557,6 +49557,7 @@ window.COMMUNITY_ORIGIN = "";
     const link = text('a','Report bugs on Discord','co-discord-link');
     link.href = 'https://discord.gg/4dBwAYFmQ';
     link.target = '_blank';
+    
     link.rel = 'noopener noreferrer';
     const linkLine = text('p');
     linkLine.append(link);
