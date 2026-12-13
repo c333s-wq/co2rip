@@ -48210,6 +48210,7 @@ window.COMMUNITY_ORIGIN = "";
     return getGuestPlayerName();
   }
   window.communityGetPlayerName = readName;
+  window.readName = readName;
 
   function unpack(obj) {
     return Object.fromEntries(obj.getKeysArray().map(key => [key, obj.get(key)]));
@@ -49522,19 +49523,28 @@ window.COMMUNITY_ORIGIN = "";
   function installCredit(menu) {
     let credit = document.getElementById('community-credit');
     if (!credit) {
-      credit = text('div','revived by deaddev','community-credit');
+      credit = text('div','revived by deaddev ;)','community-credit');
       credit.id = 'community-credit';
       credit.setAttribute('aria-hidden','true');
       document.body.append(credit);
     }
     const pause = menu.GameRoot.findByName('PauseUI');
     const editorLoading = menu.MapEditorRoot.findByName('MapEditorLoadingUI');
+    const loadingScreens = [
+      menu.DownloadUI,
+      menu.TopDownloadUI,
+      menu.StatusWindow,
+      menu.LoadingIconRooms,
+      menu.MainMenuRoot.findByName('LoadingLogin'),
+      menu.MainMenuRoot.findByName('LoadingTextureList'),
+      menu.MainMenuRoot.findByName('AccountBtnLoading'),
+      editorLoading
+    ];
+    const isActive = entity => Boolean(entity &&
+      (typeof entity.enabledInHierarchy === 'boolean' ? entity.enabledInHierarchy : entity.enabled));
     let wasVisible = false;
     const update = () => {
-      const visible = Boolean(
-        menu.DownloadUI?.enabled || menu.TopDownloadUI?.enabled || menu.StatusWindow?.enabled ||
-        menu.LoadingIconRooms?.enabled || editorLoading?.enabled || pause?.enabled
-      );
+      const visible = isActive(pause) || loadingScreens.some(isActive);
       if (visible === wasVisible) return;
       wasVisible = visible;
       credit.style.display = visible ? 'block' : 'none';
@@ -49552,7 +49562,6 @@ window.COMMUNITY_ORIGIN = "";
     setTimeout(() => {
       installCredit(menu);
       install(menu.Mods.ModsBtn,'SKINS',() => profile(menu,true));
-      install(menu.Ranking.RankingBtn,null,() => status(menu,true));
       install(menu.Region.ServersBtn,'ONLINE',() => status(menu,false));
       install(menu.PrivacyPolicy,'PRIVACY',() => info(menu));
     },0);

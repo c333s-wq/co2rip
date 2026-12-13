@@ -6,7 +6,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const {webcrypto} = require('node:crypto');
+const https = require('node:https');
+const {EventEmitter} = require('node:events');
 const {Arena} = require('./arena.cjs');
+const {createServer} = require('./index.cjs');
 
 test('does not expose placeholder rooms before a player creates one', () => {
   const arena = new Arena();
@@ -68,4 +71,43 @@ test('browser worker registers official maps without exposing placeholder rooms'
   assert.ok(joined);
   assert.equal(joined.room.name.split('|')[5], '470');
   assert.equal(joined.objects[0].name, 'Spawn');
+});
+
+test('ranking requests use the official Nadgames endpoint', async t => {
+  if (process.env.OFFICIAL_API === '0') return t.skip('Official API forwarding is disabled');
+  const originalRequest = https.request;
+  let upstream;
+  https.request = (options, callback) => {
+    upstream = {options};
+    const request = new EventEmitter();
+    request.end = body => {
+      upstream.body = body;
+      const response = new EventEmitter();
+      response.statusCode = 200;
+      response.setEncoding = () => {};
+      callback(response);
+      queueMicrotask(() => {
+        response.emit('data', '100|1|avatar|Nadgames|10|2|EU/');
+        response.emit('end');
+      });
+    };
+    return request;
+  };
+  const app = createServer();
+  await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    https.request = originalRequest;
+    await app.close();
+  });
+
+  const response = await fetch('http://127.0.0.1:' + app.server.address().port + '/content/_PHP/Ranking.php', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+    body: new URLSearchParams({mode: 'GLOBAL', value: '', offset: '7'})
+  });
+
+  assert.equal(response.status, 200);
+  assert.equal(await response.text(), '100|1|avatar|Nadgames|10|2|EU/');
+  assert.equal(upstream.options.path, '/content/_PHP/Ranking.php');
+  assert.equal(upstream.body, 'mode=GLOBAL&value=&offset=7');
 });

@@ -202,6 +202,23 @@ function localMap(fields) {
 // y publicación no se reenvían ni se leen desde las copias .php guardadas.
 function api(arena, method, route, fields, res) {
   switch (route) {
+    case 'Ranking.php': {
+      if (method !== 'POST') return respond(res, 405, '');
+      if (!officialAvailable()) return respond(res, 503, 'Official ranking unavailable.');
+      return (async () => {
+        try {
+          const text = await officialText('Ranking.php', {
+            mode: fields.mode || '',
+            value: fields.value || '',
+            offset: fields.offset || 0
+          });
+          return respond(res, 200, text);
+        } catch (error) {
+          console.error('Official ranking request failed', error.message);
+          return respond(res, 502, 'Official ranking unavailable.');
+        }
+      })();
+    }
     case 'Login.php': {
       if (method !== 'POST' || !fields.name || !fields.password || !fields.hash) {
         return respond(res, 404, 'This service is unavailable on the community server.');
