@@ -48193,14 +48193,23 @@ window.COMMUNITY_ORIGIN = "";
 (function (native) {
   'use strict';
   const E = native.SFSEvent;
+  let guestPlayerName = '';
+  function getGuestPlayerName() {
+    if (!guestPlayerName) {
+      guestPlayerName = 'guest' + Math.floor(100000 + Math.random() * 900000);
+      try { localStorage.setItem('communityName',guestPlayerName); } catch {}
+    }
+    return guestPlayerName;
+  }
   function readName(account) {
     if (account?.isLogged && typeof account.username === 'string' && account.username) {
       window.communityAccountName = account.username;
       return account.username;
     }
-    try { return localStorage.getItem('communityName') || ''; }
-    catch { return ''; }
+    window.communityAccountName = '';
+    return getGuestPlayerName();
   }
+  window.communityGetPlayerName = readName;
 
   function unpack(obj) {
     return Object.fromEntries(obj.getKeysArray().map(key => [key, obj.get(key)]));
@@ -48785,7 +48794,7 @@ window.COMMUNITY_ORIGIN = "";
   const loadGuest = Account.prototype.LoadGuestInfo;
   Account.prototype.LoadGuestInfo = function () {
     loadGuest.call(this);
-    this.AccountText.element.text = (readName(this) || 'GUEST').toUpperCase();
+    this.AccountText.element.text = readName(this).toUpperCase();
   };
 
   // ---------------------------------------------------------------------------
@@ -49299,6 +49308,7 @@ window.COMMUNITY_ORIGIN = "";
     const form = text('form');
     const loggedIn = Boolean(menu.Account && menu.Account.isLogged);
     const accountName = loggedIn ? menu.Account.username : '';
+    const playerName = loggedIn ? accountName : window.communityGetPlayerName(menu.Account);
     const label = text('label',loggedIn ? tr('Cuenta','Account') : tr('Nombre en la partida','Player name'));
     label.htmlFor = 'co-name';
     const input = text('input');
@@ -49309,13 +49319,13 @@ window.COMMUNITY_ORIGIN = "";
     input.maxLength = 16;
     input.autocomplete = 'off';
     input.spellcheck = false;
-    input.readOnly = loggedIn;
-    try { input.value = loggedIn ? accountName : (localStorage.getItem('communityName') || ''); } catch {}
+    input.readOnly = true;
+    input.value = playerName;
     const description = text('p',tr(
       loggedIn ? 'Tu nombre de cuenta se mostrará en la partida.' :
-        'Usa de 2 a 16 letras, números, guiones o guiones bajos. Déjalo vacío para recibir un nombre automático.',
+        'Se asigna automáticamente un nombre de invitado al entrar.',
       loggedIn ? 'Your account name will be used in the match.' :
-        'Use 2–16 letters, numbers, dashes or underscores. Leave blank for an automatic name.'
+        'A guest name is assigned automatically when you enter.'
     ),'co-hint');
     description.id = 'co-hint';
     input.setAttribute('aria-describedby',description.id);
@@ -49357,7 +49367,7 @@ window.COMMUNITY_ORIGIN = "";
     const footer = text('footer');
     const save = text('button',tr('Guardar','Save'),'co-action');
     save.type = 'submit';
-    footer.append(text('small',tr('Se guarda en este navegador.','Saved in this browser.')), save);
+    footer.append(text('small',loggedIn ? 'Your account name cannot be changed here.' : 'Guest names cannot be changed.'), save);
     form.append(label,input,description,field,modField,result,footer);
     async function loadCharacterModels() {
       try {
@@ -49411,15 +49421,8 @@ window.COMMUNITY_ORIGIN = "";
     void loadCharacterModels();
     form.addEventListener('submit', event => {
       event.preventDefault();
-      const value = loggedIn ? accountName : input.value.trim();
-      if (!loggedIn && value && (!/^[\p{L}\d_-]{2,16}$/u.test(value) || value in Object.prototype ||
-          /^(guest|admin|moderator|nadgames|server|system)/i.test(value))) {
-        result.textContent = tr('Nombre no válido o reservado. Prueba otro.','Invalid or reserved name. Try another one.');
-        input.focus();
-        return;
-      }
+      const value = playerName;
       try {
-        if (!loggedIn) localStorage.setItem('communityName',value);
         const [type,id] = form.elements.skin.value.split(':');
         if (type === 'mod') {
           const available = window.communityEligibleCharacterModels(menu.Account)
@@ -49516,6 +49519,30 @@ window.COMMUNITY_ORIGIN = "";
     button.button.off('click');
     button.button.on('click',callback);
   }
+  function installCredit(menu) {
+    let credit = document.getElementById('community-credit');
+    if (!credit) {
+      credit = text('div','revived by deaddev','community-credit');
+      credit.id = 'community-credit';
+      credit.setAttribute('aria-hidden','true');
+      document.body.append(credit);
+    }
+    const pause = menu.GameRoot.findByName('PauseUI');
+    const editorLoading = menu.MapEditorRoot.findByName('MapEditorLoadingUI');
+    let wasVisible = false;
+    const update = () => {
+      const visible = Boolean(
+        menu.DownloadUI?.enabled || menu.TopDownloadUI?.enabled || menu.StatusWindow?.enabled ||
+        menu.LoadingIconRooms?.enabled || editorLoading?.enabled || pause?.enabled
+      );
+      if (visible === wasVisible) return;
+      wasVisible = visible;
+      credit.style.display = visible ? 'block' : 'none';
+    };
+    menu.app.on('postupdate',update);
+    menu.app.once('destroy',() => menu.app.off('postupdate',update));
+    update();
+  }
   const init = Account.prototype.initialize;
   Account.prototype.initialize = function () {
     init.call(this);
@@ -49523,6 +49550,7 @@ window.COMMUNITY_ORIGIN = "";
     const menu = this.MainMenu;
     // La ventana de cuenta es la original: login, registro y perfil del juego.
     setTimeout(() => {
+      installCredit(menu);
       install(menu.Mods.ModsBtn,'SKINS',() => profile(menu,true));
       install(menu.Ranking.RankingBtn,null,() => status(menu,true));
       install(menu.Region.ServersBtn,'ONLINE',() => status(menu,false));

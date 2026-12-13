@@ -4,6 +4,11 @@ pc.script.createLoadingScreen(function (app) {
         wrapper.id = 'application-splash-wrapper';
         document.body.appendChild(wrapper);
 
+        var credit = document.createElement('div');
+        credit.id = 'splash-credit';
+        credit.textContent = 'revived by deaddev';
+        wrapper.appendChild(credit);
+
         var splash = document.createElement('div');
         splash.id = 'application-splash';
         wrapper.appendChild(splash);
@@ -61,6 +66,18 @@ pc.script.createLoadingScreen(function (app) {
             '    flex-direction: column;',
             '    align-items: center;',
             '    justify-content: center;',
+            '}',
+            '',
+            '#splash-credit {',
+            '    position: absolute;',
+            '    bottom: max(12px, env(safe-area-inset-bottom));',
+            '    left: 0;',
+            '    width: 100%;',
+            '    color: #aab0b4;',
+            '    font: 600 12px/1.2 Arial, sans-serif;',
+            '    letter-spacing: 0.08em;',
+            '    text-align: center;',
+            '    pointer-events: none;',
             '}',
             '',
             '#application-splash {',

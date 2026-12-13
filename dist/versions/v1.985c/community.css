@@ -6,6 +6,21 @@
     font-display: swap;
 }
 
+.community-credit {
+    position: fixed;
+    right: 0;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 0;
+    z-index: 4;
+    display: none;
+    color: #aab0b4;
+    font: 600 12px/1.2 Arial, sans-serif;
+    letter-spacing: 0.08em;
+    text-align: center;
+    pointer-events: none;
+    text-shadow: 0 1px 3px #000;
+}
+
 #community-dialog {
     --gold: #ffda08;
     --steel: #30373b;
