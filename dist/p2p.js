@@ -1,24 +1,149 @@
-﻿(()=>{
- const params=new URLSearchParams(location.search),key=new URLSearchParams(location.hash.slice(1)).get('group')
- if(!/^[A-F0-9]{32}$/.test(key||""))return
- const host=params.get('role')==='host',links=new Map()
+(()=>{
+ const params=new URLSearchParams(location.search)
+ const key=new URLSearchParams(location.hash.slice(1)).get('group')
+ if(!/^[A-F0-9]{32}$/i.test(key||''))return
+ history.replaceState(null,'',location.pathname+location.search)
+ const host=params.get('role')==='host'
+ const autoRoom=params.get('room')
+ const links=new Map(),pendingJoins=new Map()
+ const directoryTopic='co2-public-room-discovery-v1'
  const worker=host?new Worker('/arena-worker.js'):null
  const badge=document.createElement('a')
  badge.href='/'
  badge.style.cssText='position:fixed;bottom:4px;left:4px;z-index:2147483647;background:#13202bef;color:#ffca58;font:bold 13px monospace;padding:7px;text-decoration:none;border-radius:4px'
  document.body.append(badge)
- let current,ready=false,ended=false,relays=0
- const copy=document.createElement('button')
- copy.style.cssText='position:fixed;bottom:34px;left:4px;z-index:2147483647;background:#13202bef;color:white;font:bold 13px monospace;padding:7px;border:0;cursor:pointer'
- copy.textContent='Copiar código'
- copy.onclick=async()=>{
-  try{await navigator.clipboard.writeText(key);copy.textContent='Copiado';setTimeout(()=>copy.textContent='Copiar código',1800)}
-  catch{prompt('Código de grupo',key)}
+ let current,ready=false,ended=false,relays=0,directoryRelays=0,activeRoom=null,publishTimer=null,signal,directorySignal,publicDirectory
+ const hostKeyPair=host?crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']):null
+ const show=message=>badge.textContent='Nostr · '+message
+ const relay=(id,type,value)=>signal?.send(id,type,value)
+ const connectedPeers=()=>[...links.values()].filter(link=>link.channel?.readyState==='open').length
+ function refresh(){
+  if(ended)return
+  const state=host?(ready?'Anfitrión':'Sin relays'):(ready?'Conectado':'Buscando anfitrión')
+  show(state+' · '+directoryRelays+'/3 relays · '+connectedPeers()+' pares')
  }
- document.body.append(copy)
- const show=msg=>badge.textContent='Nostr · '+msg
- show('Conectando…')
- const relay=(id,type,value)=>signal.send(id,type,value)
+ function encodeBase64(input){
+  const bytes=input instanceof Uint8Array?input:new Uint8Array(input)
+  let binary=''
+  for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,offset+0x8000))
+  return btoa(binary)
+ }
+ function decodeBase64(value){
+  return Uint8Array.from(atob(value),char=>char.charCodeAt(0))
+ }
+ function roomDetails(room){
+  if(!room||!room.id||typeof room.name!=='string')return null
+  const [name,protectedFlag,mode,preview,,mapId]=room.name.split('|')
+  if(!name||!mapId)return null
+  const players=Number(room.count),rawCapacity=Number(room.capacity)
+  return{
+   roomId:String(room.id),name,mode,preview,mapId,
+   players:Number.isSafeInteger(players)?players:1,
+   capacity:Math.min(8,Number.isSafeInteger(rawCapacity)&&rawCapacity>0?rawCapacity:8),
+   protected:protectedFlag==='1'
+  }
+ }
+ function closePublishedRoom(){
+  if(publishTimer){clearInterval(publishTimer);publishTimer=null}
+  for(const reservation of pendingJoins.values())clearTimeout(reservation.timer)
+  pendingJoins.clear()
+  if(!activeRoom)return
+  if(!activeRoom.protected)try{
+   publicDirectory?.publish(activeRoom.roomId,{game:'co2rip',roomId:activeRoom.roomId,closed:true})
+  }catch(error){console.warn('Could not close Nostr room listing',error.message)}
+  activeRoom=null
+ }
+ async function publishRoom(){
+  if(!host||!activeRoom||activeRoom.protected||!publicDirectory||!directorySignal?.pubkey)return
+  const room=activeRoom
+  try{
+   const pair=await hostKeyPair
+   const hostEcdhPublicKey=encodeBase64(await crypto.subtle.exportKey('raw',pair.publicKey))
+   if(activeRoom!==room)return
+   publicDirectory.publish(room.roomId,{
+    game:'co2rip',roomId:room.roomId,name:room.name,mode:room.mode,
+    mapId:room.mapId,preview:room.preview,players:room.players,
+    capacity:room.capacity,protected:false,signalPubkey:directorySignal.pubkey,hostEcdhPublicKey
+   })
+  }catch(error){console.warn('Could not publish Nostr room',error.message)}
+ }
+ function setActiveRoom(room){
+  if(activeRoom&&activeRoom.roomId!==room.roomId)closePublishedRoom()
+  if(room.protected){closePublishedRoom();return}
+  activeRoom=room
+  void publishRoom()
+  if(!publishTimer)publishTimer=setInterval(()=>void publishRoom(),20000)
+ }
+ function observeHostPacket(raw){
+  if(!host||typeof raw!=='string')return
+  let packet
+  try{packet=JSON.parse(raw)}catch{return}
+  if(packet.t==='joined'){
+   const room=roomDetails(packet.room)
+   if(room)setActiveRoom(room)
+  }else if(activeRoom&&packet.t==='enter'){
+   activeRoom.players=Math.min(activeRoom.capacity,activeRoom.players+1)
+   const reservation=pendingJoins.entries().next()
+   if(!reservation.done){
+    clearTimeout(reservation.value[1].timer)
+    pendingJoins.delete(reservation.value[0])
+   }
+   void publishRoom()
+  }else if(activeRoom&&packet.t==='exit'){
+   activeRoom.players=Math.max(1,activeRoom.players-1)
+   void publishRoom()
+  }
+ }
+ function deliver(raw){
+  observeHostPacket(raw)
+  if(current?.readyState===1)current.onmessage?.({data:raw})
+  if(!host&&!autoRoom)return
+  if(!host&&autoRoom&&!autoJoinSent){
+   let packet
+   try{packet=JSON.parse(raw)}catch{return}
+   if(packet.t!=='welcome')return
+   autoJoinSent=true
+   const roomId=Number(autoRoom)
+   if(Number.isSafeInteger(roomId)&&packet.rooms?.some(room=>String(room.id)===String(roomId))){
+    queueMicrotask(()=>transmit(JSON.stringify({t:'join',id:roomId,pass:''})))
+   }else show('Sala ya no disponible')
+  }
+ }
+ let autoJoinSent=false
+ function transmit(raw){
+  if(host){
+   if(raw==='close')closePublishedRoom()
+   worker.postMessage({id:0,raw})
+  }else sendChannel(links.get(0)?.channel,raw)
+ }
+ async function handleDirectoryMessage({id,type,value}){
+  if(!host||type!=='invite'||value?.kind!=='join-request')return
+  const requestId=value.requestId
+  const roomId=String(value.roomId||'')
+  const reject=reason=>directorySignal?.send(id,'answer',{kind:'join-denied',roomId,requestId,reason})
+  if(!activeRoom||activeRoom.protected||activeRoom.roomId!==roomId)return reject('La sala ya no está disponible')
+  if(!/^[0-9a-f]{32}$/i.test(requestId||'')||typeof value.guestEcdhPublicKey!=='string')return
+  if(activeRoom.players+pendingJoins.size>=activeRoom.capacity||links.size>=7)return reject('La sala está llena')
+  if(pendingJoins.has(requestId))return
+  const reservation={timer:setTimeout(()=>pendingJoins.delete(requestId),45000)}
+  pendingJoins.set(requestId,reservation)
+  try{
+   const pair=await hostKeyPair
+   const guestPublic=await crypto.subtle.importKey('raw',decodeBase64(value.guestEcdhPublicKey),{name:'ECDH',namedCurve:'P-256'},false,[])
+   const shared=await crypto.subtle.deriveKey({name:'ECDH',public:guestPublic},pair.privateKey,{name:'AES-GCM',length:256},false,['encrypt'])
+   const iv=crypto.getRandomValues(new Uint8Array(12))
+   const encryptedGroup=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},shared,new TextEncoder().encode(key)))
+   directorySignal.send(id,'answer',{
+    kind:'join-response',roomId,requestId,hostEcdhPublicKey:encodeBase64(await crypto.subtle.exportKey('raw',pair.publicKey)),
+    iv:encodeBase64(iv),encryptedGroup:encodeBase64(encryptedGroup)
+   })
+  }catch(error){
+   clearTimeout(reservation.timer)
+   pendingJoins.delete(requestId)
+   reject('No se pudo preparar la conexión')
+   console.warn('Nostr P2P join handshake failed',error.message)
+  }
+ }
  async function gather(pc){
   if(pc.iceGatheringState==='complete')return
   await new Promise(resolve=>{
@@ -28,24 +153,14 @@
    pc.addEventListener('icegatheringstatechange',check)
   })
  }
- function sendChannel(c,raw){
-  if(c?.readyState!=='open')return
-  if(c.bufferedAmount>524288)return c.close()
-  c.send(raw)
- }
- function transmit(raw){
-  if(host)worker.postMessage({id:0,raw})
-  else sendChannel(links.get(0)?.channel,raw)
- }
- function deliver(data){
-  if(current?.readyState===1)current.onmessage?.({data})
+ function sendChannel(channel,raw){
+  if(channel?.readyState!=='open')return
+  if(channel.bufferedAmount>524288)return channel.close()
+  channel.send(raw)
  }
  if(worker){
   worker.onmessage=({data:{id,raw}})=>id===0?deliver(raw):sendChannel(links.get(id)?.channel,raw)
   worker.onerror=()=>stop('Error del anfitrión')
- }
- function refresh(){
-  if(!ended)show(host?(relays?'Host':'Sin relays')+' + '+[...links.values()].filter(l=>l.channel?.readyState==='open').length:'Conectado')
  }
  function activate(){
   ready=true
@@ -54,11 +169,14 @@
  }
  function stop(reason){
   if(ended)return
-  ended=true;ready=false
-  
+  ended=true
+  ready=false
+  closePublishedRoom()
   show(reason+' · Volver')
   current?.close()
-  signal.close()
+  signal?.close()
+  directorySignal?.close()
+  publicDirectory?.close()
   for(const link of links.values())link.pc.close()
   links.clear()
   worker?.terminate()
@@ -66,12 +184,15 @@
  window.PeerSocket=class{
   constructor(){
    current?.close()
-   current=this;this.readyState=0
+   current=this
+   this.readyState=0
    queueMicrotask(()=>{if(ended)this.close();else if(ready)this.open()})
   }
   open(){
    if(this.readyState!==0)return
-   this.readyState=1;transmit('open');this.onopen?.()
+   this.readyState=1
+   transmit('open')
+   this.onopen?.()
   }
   send(data){if(this.readyState===1)transmit(data)}
   close(){
@@ -90,16 +211,16 @@
   if(host){worker.postMessage({id,raw:'close'});refresh()}
   else stop('Conexión perdida')
  }
- function attach(id,link,c){
-  link.channel=c
-  c.onopen=()=>{if(host)refresh();else{signal.close();activate()}}
-  c.onmessage=({data})=>{
+ function attach(id,link,channel){
+  link.channel=channel
+  channel.onopen=()=>{if(host)refresh();else{signal.close();activate()}}
+  channel.onmessage=({data})=>{
    if(typeof data!=='string')return
    if(host){
     if(data.length<=4096)worker.postMessage({id,raw:data})
    }else deliver(data)
   }
-  c.onclose=()=>drop(id)
+  channel.onclose=()=>drop(id)
  }
  async function handle({type,id,value}){
   if(type==='ready'){if(host)activate();return}
@@ -119,13 +240,15 @@
    if(host){
     attach(id,link,pc.createDataChannel('game'))
     await pc.setLocalDescription(await pc.createOffer())
-    await gather(pc);link.sent=true
+    await gather(pc)
+    link.sent=true
     relay(id,'offer',pc.localDescription)
    }else{
-    pc.ondatachannel=e=>attach(id,link,e.channel)
+    pc.ondatachannel=event=>attach(id,link,event.channel)
     await pc.setRemoteDescription(value)
     await pc.setLocalDescription(await pc.createAnswer())
-    await gather(pc);link.sent=true
+    await gather(pc)
+    link.sent=true
     relay(id,'answer',pc.localDescription)
    }
   }else{
@@ -136,13 +259,24 @@
   }
  }
  let chain=Promise.resolve()
- const signal=window.nostrSignal(key,host,msg=>{
-  chain=chain.then(()=>handle(msg)).catch(err=>{console.warn(err);drop(msg.id)})
+ if(host){
+  publicDirectory=window.nostrDirectory(()=>{},count=>{
+   directoryRelays=count
+   if(ready)refresh()
+   if(count&&activeRoom)void publishRoom()
+  })
+  directorySignal=window.nostrSignal(directoryTopic,true,msg=>{
+   chain=chain.then(()=>handleDirectoryMessage(msg)).catch(error=>console.warn('Nostr directory message failed',error.message))
+  },()=>{})
+ }
+ signal=window.nostrSignal(key,host,msg=>{
+  chain=chain.then(()=>handle(msg)).catch(error=>{console.warn(error);drop(msg.id)})
  },count=>{
   relays=count
   if(host&&count&&!ready)activate()
   else if(host&&ready)refresh()
   else if(!ready)show(count?'Buscando anfitrión…':'Sin relays')
  })
+ if(host)window.addEventListener('pagehide',closePublishedRoom,{once:true})
  setTimeout(()=>{if(!ready)stop('No se pudo conectar')},45000)
 })()
