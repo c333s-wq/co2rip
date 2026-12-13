@@ -49548,6 +49548,21 @@ window.COMMUNITY_ORIGIN = "";
     ui.body.append(list,action('Got it',() => ui.dialog.close()));
   }
 
+  function welcome(menu) {
+    const ui = show(menu,'Welcome to Combat Online 2 revive');
+    if (!ui) return;
+    const message = text('p',
+      "Thanks for playing! This is a revival of the original Combat Online 2. If you find any bugs, we'd really appreciate it if you reported them in our Discord server. You will also find the latest news, updates and suggest changes or ideas there. Enjoy the game!",
+      'co-hint');
+    const link = text('a','Report bugs on Discord','co-discord-link');
+    link.href = 'https://discord.gg/4dBwAYFmQ';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const linkLine = text('p');
+    linkLine.append(link);
+    ui.body.append(message,linkLine,action('Close',() => ui.dialog.close()));
+  }
+
   function moderation(menu) {
     const ui = show(menu,tr('Controles de la sala','Room controls'));
     if (!ui) return;
@@ -49682,6 +49697,7 @@ window.COMMUNITY_ORIGIN = "";
       install(menu.Mods.ModsBtn,'SKINS',() => profile(menu,true));
       install(menu.Region.ServersBtn,'ONLINE',() => status(menu,false));
       install(menu.PrivacyPolicy,'PRIVACY',() => info(menu));
+      welcome(menu);
     },0);
   };
 })();

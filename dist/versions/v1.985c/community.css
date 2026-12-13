@@ -113,6 +113,12 @@
     color: var(--light);
     font-size: 14px;
 }
+#community-dialog .co-discord-link {
+    color: var(--gold);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+#community-dialog .co-discord-link:hover { color: white }
 #community-dialog fieldset { border: 0; padding: 0; min-width: 0 }
 #community-dialog legend { padding: 0 }
 #community-dialog .co-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px }
@@ -199,7 +205,7 @@
     outline: 2px solid var(--gold);
     outline-offset: -2px;
 }
-#community-dialog :is(button,input):focus-visible,
+#community-dialog :is(button,input,a):focus-visible,
 #community-dialog .co-strip input:focus-visible + * { outline: 2px solid white; outline-offset: 2px }
 #community-dialog .co-mod-card input:focus-visible ~ .co-mod-visual { outline: 2px solid white; outline-offset: -2px }
 #community-dialog .co-warning:not(:empty) { margin-top: 12px; color: #ffb79f }
