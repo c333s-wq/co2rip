@@ -49686,17 +49686,78 @@ window.COMMUNITY_ORIGIN = "";
 
   function installRoomAdmin(menu, header) {
     const template = header?.findByName('Top_PlayerListUI_OptionsBtn');
-    if (!header || !template?.button || !template.element ||
+    const leave = header?.findByName('Top_PlayerListUI_LeaveRoomBtn');
+    const iconAsset = menu?.app?.assets.find('Settings.png','texture');
+    if (!header || !template?.button || !template.element || !leave?.element ||
         header.findByName('CommunityRoomAdminButton')) return;
+    if (!iconAsset?.resource) {
+      console.error('Room admin settings icon asset is not loaded.');
+      return;
+    }
+
+    const width = 120;
+    const positions = [
+      {
+        button: leave,
+        fromX: leave.getLocalPosition().x,
+        fromY: leave.getLocalPosition().y,
+        fromZ: leave.getLocalPosition().z,
+        x: 12.5
+      },
+      {
+        button: template,
+        fromX: template.getLocalPosition().x,
+        fromY: template.getLocalPosition().y,
+        fromZ: template.getLocalPosition().z,
+        x: 142.5
+      }
+    ];
+    const background = header.children.find(child =>
+      child.name === 'bg' &&
+      Math.abs(child.getLocalPosition().x - positions[1].fromX) < 0.1);
+
+    // Keep the three controls inside the pause menu's fixed-width mask.
+    for (const item of positions) {
+      item.button.element.width = width;
+      item.button.setLocalPosition(item.x,item.fromY,item.fromZ);
+      for (const decoration of header.children) {
+        if ((decoration.name === 'bg' || decoration.name === 'l') &&
+            Math.abs(decoration.getLocalPosition().x - item.fromX) < 0.1) {
+          const decorationPosition = decoration.getLocalPosition();
+          decoration.element.width = width;
+          decoration.setLocalPosition(item.x,decorationPosition.y,decorationPosition.z);
+        }
+      }
+    }
 
     const controls = template.clone();
     controls.name = 'CommunityRoomAdminButton';
-    const position = template.getLocalPosition();
-    controls.setLocalPosition(position.x + template.element.width + 15,position.y,position.z);
+    controls.element.width = 48;
+    controls.setLocalPosition(245.5,positions[1].fromY,positions[1].fromZ);
     const label = controls.children.find(child => child.element?.type === 'text');
-    if (label?.element) label.element.text = '\u2699 ROOM ADMIN';
+    if (label?.element) label.element.text = '';
+    const icon = new pc.Entity('CommunityRoomAdminIcon');
+    icon.addComponent('element',{
+      type: 'image',
+      anchor: [0.5,0.5,0.5,0.5],
+      pivot: [0.5,0.5],
+      width: 20,
+      height: 20,
+      textureAsset: iconAsset.id,
+      layers: template.element.layers || [pc.LAYERID_UI]
+    });
+    icon.element.texture = iconAsset.resource;
+    icon.setLocalPosition(0,0,1);
+    controls.addChild(icon);
     controls.button.off('click');
     controls.button.on('click',() => moderation(menu));
+    if (background?.element) {
+      const adminBackground = background.clone();
+      adminBackground.name = 'CommunityRoomAdminBackground';
+      adminBackground.element.width = 48;
+      adminBackground.setLocalPosition(245.5,positions[1].fromY,positions[1].fromZ);
+      header.addChild(adminBackground);
+    }
     header.addChild(controls);
     controls.enabled = true;
   }
