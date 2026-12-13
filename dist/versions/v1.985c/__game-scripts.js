@@ -48286,7 +48286,7 @@ window.COMMUNITY_ORIGIN = "";
     connect() {
       const url = new URL('/play', window.COMMUNITY_ORIGIN || location.origin);
       url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-      const socket = this.socket = window.PeerSocket ? new window.PeerSocket() : new WebSocket(url);
+      const socket = this.socket = window.communityP2PConnect && window.PeerSocket ? new window.PeerSocket() : new WebSocket(url);
       socket.onopen = () => {
         if (this.closed) return;
         this.isConnected = true;
@@ -48457,6 +48457,42 @@ window.COMMUNITY_ORIGIN = "";
         }
       }
     }
+  };
+  const connectGameServer = SmartFoxServer.prototype.Connect;
+  SmartFoxServer.prototype.Connect = function (...args) {
+    const previous = window.communityP2PConnect;
+    window.communityP2PConnect = !!window.PeerSocket;
+    try {
+      return connectGameServer.apply(this, args);
+    } finally {
+      window.communityP2PConnect = previous;
+    }
+  };
+  const initializeMainMenu = MainMenu.prototype.initialize;
+  MainMenu.prototype.initialize = function (...args) {
+    const result = initializeMainMenu.apply(this, args);
+    const roomId = window.communityP2PRoomId;
+    if (!roomId) return result;
+    window.communityP2PRoomId = '';
+    let attempts = 0;
+    const joinRoom = () => {
+      if (this.InGameResourcesDownloaded !== true || !this.SmartFoxServer) {
+        attempts++;
+        if (attempts >= 160) {
+          this.communityP2PJoinTimer = null;
+          console.error('P2P guest startup timed out before game assets loaded');
+          this.Popup.OpenPopup('P2P ROOM', 'NO SE PUDO PREPARAR LA PARTIDA. INTÉNTALO DE NUEVO.');
+          return;
+        }
+        this.communityP2PJoinTimer = setTimeout(joinRoom, 250);
+        return;
+      }
+      this.communityP2PJoinTimer = null;
+      const id = Number(roomId);
+      this.SmartFoxServer.TryJoinRoom({_id:id, id, ip:'community', isPasswordProtected:false});
+    };
+    this.communityP2PJoinTimer = setTimeout(joinRoom, 0);
+    return result;
   };
 
   // El chat se limita a la sala activa y se cierra con su conexión.
@@ -48679,14 +48715,26 @@ window.COMMUNITY_ORIGIN = "";
     return result;
   };
   Region.prototype.ConnectToRegion = function (region, refresh) {
-    const result = connectToRegion.call(this, 'EU', refresh);
+    if (this.AutoQuickPlay) return connectToRegion.call(this, region, refresh);
+    this.stopAllGetServerRooms();
+    this.MainMenu.DisableAllGalleries();
+    this.rooms = [];
+    this.totalPages = 0;
+    this.currentPageIndex = 0;
+    this.lastRegion = 'EU';
+    this.connectingtoregion = false;
+    this.MainMenu.OpenWindow('Lobby');
+    this.MainMenu.SetGalleryMode('Servers');
     this.ServerNameText.element.text = 'PUBLIC P2P ROOMS';
     openPublicRoomDirectory(this);
     renderPublicRooms(this);
-    return result;
   };
   const getRooms = Region.prototype.GetRooms;
   Region.prototype.GetRooms = function (rooms, ip, country) {
+    if (this.publicRoomDirectoryActive && !this.AutoQuickPlay) {
+      renderPublicRooms(this);
+      return;
+    }
     if (this.MainMenu.currenGalleryMode === 'Servers') openPublicRoomDirectory(this);
     const result = getRooms.call(this, rooms, ip, country);
     renderPublicRooms(this);

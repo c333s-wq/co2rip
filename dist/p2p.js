@@ -14,6 +14,7 @@
  history.replaceState(null,'',location.pathname+location.search)
  const host=!guest
  const autoRoom=params.get('room')
+ if(guest&&/^[1-9]\d{0,11}$/.test(autoRoom||''))window.communityP2PRoomId=autoRoom
  const links=new Map(),pendingJoins=new Map()
  const directoryTopic='co2-public-room-discovery-v1'
  const worker=host?new Worker('/arena-worker.js'):null
@@ -114,19 +115,7 @@
  function deliver(raw){
   observeHostPacket(raw)
   if(current?.readyState===1)current.onmessage?.({data:raw})
-  if(!host&&!autoRoom)return
-  if(!host&&autoRoom&&!autoJoinSent){
-   let packet
-   try{packet=JSON.parse(raw)}catch{return}
-   if(packet.t!=='welcome')return
-   autoJoinSent=true
-   const roomId=Number(autoRoom)
-   if(Number.isSafeInteger(roomId)&&packet.rooms?.some(room=>String(room.id)===String(roomId))){
-    queueMicrotask(()=>transmit(JSON.stringify({t:'join',id:roomId,pass:''})))
-   }else show('Sala ya no disponible')
-  }
  }
- let autoJoinSent=false
  function transmit(raw){
   if(host){
    if(raw==='close')closePublishedRoom()
