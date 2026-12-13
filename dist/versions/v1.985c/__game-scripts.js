@@ -48283,6 +48283,7 @@ window.COMMUNITY_ORIGIN = "";
     constructor() {
       this.listeners = new Map();
       this.lastJoinedRoom = this.mySelf = null;
+      this.pendingRoomCreation = false;
       this.isConnected = false;
       this.rooms = [];
       this.roomManager = {getRoomList: () => this.rooms.slice()};
@@ -48332,6 +48333,8 @@ window.COMMUNITY_ORIGIN = "";
     }
     send(packet) {
       if (packet.t === 'logout') return this.disconnect();
+      if (packet.t === 'create') this.pendingRoomCreation = true;
+      else if (packet.t === 'join' || packet.t === 'quick') this.pendingRoomCreation = false;
       // Las salas antiguas confirman la baja sin devolver las coordenadas del golpe.
       if (packet.cmd === 'DoDamage' && packet.data.impactDirection) {
         const target = this.lastJoinedRoom?.getUserById(packet.data.targetid);
@@ -48348,9 +48351,13 @@ window.COMMUNITY_ORIGIN = "";
           this.rooms = packet.rooms.map(listing);
           return this.emit(E.LOGIN, {user:this.mySelf});
         case 'failed':
+          this.pendingRoomCreation = false;
           return this.emit(E.ROOM_JOIN_ERROR, {errorMessage:packet.reason});
         case 'joined': {
-          const session = this.lastJoinedRoom = new Session(packet, this.mySelf);
+          const ownerId = Number.isSafeInteger(packet.ownerId) ? packet.ownerId :
+            this.pendingRoomCreation ? this.mySelf.id : null;
+          this.pendingRoomCreation = false;
+          const session = this.lastJoinedRoom = new Session({...packet, ownerId}, this.mySelf);
           const game = this.listeners.get(E.ROOM_JOIN)?.context;
           if (game) {
             const menu = game.Menu.script.mainMenu;
@@ -48380,6 +48387,11 @@ window.COMMUNITY_ORIGIN = "";
       if (packet.t === 'anti-cheat-warning') {
         room.warnings.push({...packet, at:Date.now()});
         if (room.warnings.length > 25) room.warnings.shift();
+        const player = room.getUserById(packet.id);
+        const labels = {flying:'flying', speed:'speed hack', godmode:'god mode'};
+        const game = this.listeners.get(E.ROOM_JOIN)?.context;
+        game?.AddChatMessage('[color="#ffda08"]ANTI-CHEAT:[/color] ' +
+          (player?.name || 'Player') + ' may be using ' + (labels[packet.type] || packet.type) + '.');
         return;
       }
       if (packet.t === 'removed') {
@@ -49638,7 +49650,7 @@ window.COMMUNITY_ORIGIN = "";
       (typeof entity.enabledInHierarchy === 'boolean' ? entity.enabledInHierarchy : entity.enabled));
     let controls = document.getElementById('community-room-controls');
     if (!controls) {
-      controls = text('button',tr('CONTROLES DE SALA','ROOM CONTROLS'),'community-room-controls');
+      controls = text('button','ANTI-CHEAT','community-room-controls');
       controls.id = 'community-room-controls';
       controls.type = 'button';
       controls.addEventListener('click',() => moderation(menu));
@@ -49653,8 +49665,7 @@ window.COMMUNITY_ORIGIN = "";
       }
       const connection = menu.SmartFoxServer?.sfs;
       const room = connection?.lastJoinedRoom;
-      controls.style.display = Boolean(isActive(pause) && room &&
-        room.ownerId === connection?.mySelf?.id) ? 'block' : 'none';
+      controls.style.display = Boolean(isActive(pause) && room) ? 'block' : 'none';
     };
     menu.app.on('postupdate',update);
     menu.app.once('destroy',() => menu.app.off('postupdate',update));

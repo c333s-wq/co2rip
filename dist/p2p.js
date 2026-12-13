@@ -27,6 +27,8 @@
  const autoRoom=params.get('room')
  if(guest&&/^[1-9]\d{0,11}$/.test(autoRoom||''))window.communityP2PRoomId=autoRoom
  const links=new Map(),pendingJoins=new Map()
+ const fragmentSize=4000,maxRelayPacket=4*1024*1024,maxRelayQueue=8*1024*1024
+ let fragmentSequence=0
  const directoryTopic='co2-public-room-discovery-v1'
  const worker=host?new Worker('/arena-worker.js'):null
  window.registerP2PMap=map=>{
@@ -203,10 +205,92 @@
    pc.addEventListener('icegatheringstatechange',check)
   })
  }
+ function splitPacket(raw){
+  if(raw.length>maxRelayPacket)return null
+  if(raw.length<=fragmentSize)return [raw]
+  const chunks=[]
+  for(let start=0;start<raw.length;){
+   let end=Math.min(start+fragmentSize,raw.length)
+   const last=raw.charCodeAt(end-1)
+   if(end<raw.length&&last>=0xD800&&last<=0xDBFF)end--
+   chunks.push(raw.slice(start,end))
+   start=end
+  }
+  const id=(host?'h':'g')+(++fragmentSequence).toString(36)
+  return chunks.map((chunk,index)=>'CO2F|'+id+'|'+index+'/'+chunks.length+'|'+chunk)
+ }
+ function flushChannel(channel){
+  if(channel?.readyState!=='open'||channel.flushing)return
+  channel.flushing=true
+  try{
+   while(channel.sendQueue.length&&channel.bufferedAmount<262144){
+    const packet=channel.sendQueue[0]
+    channel.send(packet.frames[packet.index++])
+    if(packet.index===packet.frames.length){
+     channel.sendQueue.shift()
+     channel.sendQueueBytes-=packet.size
+    }
+   }
+  }catch(error){
+   console.warn('P2P data channel send failed',error.message)
+   channel.close()
+  }finally{channel.flushing=false}
+ }
  function sendChannel(channel,raw){
-  if(channel?.readyState!=='open')return
-  if(channel.bufferedAmount>524288)return channel.close()
-  channel.send(raw)
+  if(channel?.readyState!=='open'||typeof raw!=='string')return
+  const frames=splitPacket(raw)
+  if(!frames){
+   console.warn('P2P relay packet exceeded the size limit',raw.length)
+   return channel.close()
+  }
+  channel.sendQueue=channel.sendQueue||[]
+  channel.sendQueueBytes=channel.sendQueueBytes||0
+  if(channel.sendQueueBytes+raw.length>maxRelayQueue){
+   console.warn('P2P relay queue exceeded the size limit',channel.sendQueueBytes+raw.length)
+   return channel.close()
+  }
+  channel.sendQueue.push({frames,index:0,size:raw.length})
+  channel.sendQueueBytes+=raw.length
+  flushChannel(channel)
+ }
+ function receiveChannel(channel,data,onPacket){
+  if(!data.startsWith('CO2F|'))return onPacket(data)
+  const match=/^CO2F\|([hg][0-9a-z]+)\|(\d+)\/(\d+)\|/.exec(data)
+  if(!match)return
+  const index=Number(match[2]),total=Number(match[3])
+  if(!Number.isSafeInteger(index)||!Number.isSafeInteger(total)||total<2||total>2048||index>=total)return
+  channel.fragments=channel.fragments||new Map()
+  let packet=channel.fragments.get(match[1])
+  if(!packet){
+   if(channel.fragments.size>=4)return
+   packet={chunks:new Array(total),received:0,size:0,timer:setTimeout(()=>{
+    channel.fragments.delete(match[1])
+   },20000)}
+   channel.fragments.set(match[1],packet)
+  }
+  if(packet.chunks.length!==total||packet.chunks[index]!==undefined)return
+  const chunk=data.slice(match[0].length)
+  packet.size+=chunk.length
+  if(packet.size>maxRelayPacket){
+   clearTimeout(packet.timer)
+   channel.fragments.delete(match[1])
+   return
+  }
+  packet.chunks[index]=chunk
+  packet.received++
+  if(packet.received===total){
+   clearTimeout(packet.timer)
+   channel.fragments.delete(match[1])
+   onPacket(packet.chunks.join(''))
+  }
+ }
+ function clearChannel(link){
+  const channel=link?.channel
+  if(!channel)return
+  for(const packet of channel.fragments?.values()||[])clearTimeout(packet.timer)
+  channel.fragments?.clear()
+  channel.sendQueue=[]
+  channel.sendQueueBytes=0
  }
  if(worker){
   worker.onmessage=({data:{id,raw}})=>id===0?deliver(raw):sendChannel(links.get(id)?.channel,raw)
@@ -225,7 +309,10 @@
   signal?.close()
   directorySignal?.close()
   publicDirectory?.close()
-  for(const link of links.values())link.pc.close()
+  for(const link of links.values()){
+   clearChannel(link)
+   link.pc.close()
+  }
   links.clear()
   worker?.terminate()
  }
@@ -255,6 +342,7 @@
   const link=links.get(id)
   if(!link)return
   links.delete(id)
+  clearChannel(link)
   link.pc.close()
   if(host)worker.postMessage({id,raw:'close'})
   else stop()
@@ -262,11 +350,15 @@
  function attach(id,link,channel){
   link.channel=channel
   channel.onopen=()=>{if(!host){signal.close();activate()}}
+  channel.bufferedAmountLowThreshold=98304
+  channel.onbufferedamountlow=()=>flushChannel(channel)
   channel.onmessage=({data})=>{
    if(typeof data!=='string')return
-   if(host){
-    if(data.length<=4096)worker.postMessage({id,raw:data})
-   }else deliver(data)
+   receiveChannel(channel,data,raw=>{
+    if(host){
+     if(raw.length<=4096)worker.postMessage({id,raw})
+    }else deliver(raw)
+   })
   }
   channel.onclose=()=>drop(id)
  }

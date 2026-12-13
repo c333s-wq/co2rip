@@ -84,6 +84,17 @@ test('browser worker registers official maps without exposing placeholder rooms'
     .map(packet => typeof packet.raw === 'string' ? JSON.parse(packet.raw) : null)
     .find(packet => packet && packet.t === 'room-state');
   assert.deepEqual(updated, {t:'room-state', ownerId:1, antiCheatEnabled:false});
+
+  const send = (id, packet) => context.onmessage({data:{id,raw:JSON.stringify(packet)}});
+  send(1, {t:'vars', data:{TeamName:'DM'}});
+  send(2, {t:'vars', data:{TeamName:'DM'}});
+  send(1, {t:'vars', data:{Position:[0,0,0], CurrentWeapon:'Barrett M95'}});
+  send(2, {t:'vars', data:{Position:[4,0,8], CurrentWeapon:'M1911'}});
+  send(1, {t:'action', cmd:'DoDamage', data:{targetid:2, weaponname:'Barrett M95'}});
+  const dropped = packets.filter(packet => packet.id === 2)
+    .map(packet => typeof packet.raw === 'string' ? JSON.parse(packet.raw) : null)
+    .find(packet => packet && packet.t === 'event' && packet.cmd === 'SpawnPickup');
+  assert.deepEqual(dropped.data, {weaponname:'M1911', pos:[4,0,8]});
 });
 
 test('invalid guest invites return to the public-room host lobby', () => {
@@ -101,6 +112,70 @@ test('invalid guest invites return to the public-room host lobby', () => {
   assert.equal(typeof window.joinPublicP2PRoom, 'function');
   assert.equal(redirected.length, 1);
   assert.match(redirected[0], /role=host/);
+});
+
+test('P2P transport fragments and reassembles oversized room packets', async () => {
+  const callbacks = [];
+  class DataChannel {
+    constructor() {
+      this.readyState = 'open';
+      this.bufferedAmount = 0;
+      this.sent = [];
+    }
+    send(packet) { this.sent.push(packet); }
+    close() { this.readyState = 'closed'; }
+  }
+  class PeerConnection {
+    constructor() {
+      this.channel = new DataChannel();
+      this.iceGatheringState = 'complete';
+      PeerConnection.instances.push(this);
+    }
+    async setRemoteDescription() { this.ondatachannel({channel:this.channel}); }
+    async setLocalDescription(description) { this.localDescription = description; }
+    async createAnswer() { return {}; }
+    addEventListener(_name, callback) { callback(); }
+    removeEventListener() {}
+    close() {}
+  }
+  PeerConnection.instances = [];
+  const location = {
+    search:'?role=guest',
+    hash:'#group=0123456789ABCDEF0123456789ABCDEF',
+    origin:'https://example.test',
+    pathname:'/versions/v1.985c/',
+    replace() {}
+  };
+  const window = {
+    addEventListener() {},
+    nostrSignal(_topic, _host, callback) {
+      callbacks.push(callback);
+      return {send() {}, close() {}, pubkey:'a'.repeat(64)};
+    }
+  };
+  const source = fs.readFileSync(path.join(__dirname, '../dist/p2p.js'), 'utf8');
+  vm.runInNewContext(source, {
+    window, location, URL, URLSearchParams, history:{replaceState() {}},
+    crypto:webcrypto, RTCPeerConnection:PeerConnection,
+    setTimeout:() => 0, clearTimeout() {}, setInterval:() => 0, clearInterval() {},
+    queueMicrotask, console, btoa:value => Buffer.from(value,'binary').toString('base64'),
+    atob:value => Buffer.from(value,'base64').toString('binary')
+  });
+  const socket = new window.PeerSocket();
+  callbacks[0]({type:'offer', id:0, value:{}});
+  await new Promise(resolve => setImmediate(resolve));
+  const channel = PeerConnection.instances[0].channel;
+  channel.onopen();
+  await new Promise(resolve => setImmediate(resolve));
+  const message = JSON.stringify({message:'A😀é'.repeat(12000)});
+  const received = [];
+  socket.onmessage = event => received.push(event.data);
+  channel.sent = [];
+  socket.send(message);
+  assert.ok(channel.sent.length > 1);
+  assert.ok(channel.sent.every(frame => Buffer.byteLength(frame, 'utf8') <= 16384));
+  for (const frame of channel.sent) channel.onmessage({data:frame});
+  assert.deepEqual(received, [message]);
 });
 
 test('room owner can toggle anti-cheat, receive alerts, and ban players', () => {
